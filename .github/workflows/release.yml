@@ -1,0 +1,174 @@
+name: Desktop release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - '.github/workflows/release.yml'
+      - 'packaging/**'
+      - 'src/**'
+      - 'pom.xml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TEMURIN_VERSION: '21.0.13+100000002.0.LTS'
+
+jobs:
+  package:
+    name: Package ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: Windows-x64
+            runner: windows-2022
+          - target: macOS-arm64
+            runner: macos-15
+          - target: macOS-x64
+            runner: macos-15-intel
+          - target: Linux-x64
+            runner: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.TEMURIN_VERSION }}
+          cache: maven
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Confirm JDK and tag version
+        shell: bash
+        run: |
+          java -version 2>&1 | tee java-version.txt
+          grep -F 'Temurin-21.0.13.1+2' java-version.txt
+          version=$(python -c 'import xml.etree.ElementTree as E; print(E.parse("pom.xml").findtext("{*}version"))')
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match Maven version $version."
+            exit 1
+          fi
+      - name: Install Windows installer tools
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bin = 'C:\Program Files (x86)\WiX Toolset v3.14\bin'
+          if (!(Test-Path "$bin\candle.exe")) {
+            choco install wixtoolset --version=3.14.1 --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if (!(Test-Path "$bin\light.exe")) { throw 'WiX 3.14 tools are missing' }
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
+      - name: Install Linux packaging and display dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fakeroot dpkg-dev xvfb xauth             libgl1 libgl1-mesa-dri libxrandr2 libxi6 libxcursor1 libxxf86vm1 libxinerama1 libasound2
+      - name: Test and build game
+        shell: bash
+        run: mvn --batch-mode --no-transfer-progress package
+      - name: Build and verify Windows and macOS packages
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          TARGET_PLATFORM: ${{ matrix.target }}
+        run: |
+          set -o pipefail
+          python packaging/build.py --target "$TARGET_PLATFORM" --output target/release | tee release-verification.txt
+      - name: Build and verify Linux packages under Xvfb
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -o pipefail
+          args=()
+          tool="$RUNNER_TEMP/appimagetool"
+          if curl --fail --location --silent --show-error --retry 2               https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage -o "$tool" &&
+             printf '%s  %s\n' ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0 "$tool" | sha256sum --check &&
+             curl --fail --location --silent --show-error --retry 2               https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 -o "$RUNNER_TEMP/appimage-runtime" &&
+             printf '%s  %s\n' 617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46 "$RUNNER_TEMP/appimage-runtime" | sha256sum --check; then
+            chmod +x "$tool"
+            args+=(--appimagetool "$tool")
+            export APPIMAGETOOL_RUNTIME_FILE="$RUNNER_TEMP/appimage-runtime"
+          else
+            echo "::warning::Verified AppImage tooling unavailable. Building a self-contained tar.gz."
+          fi
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24'             python packaging/build.py --target Linux-x64 --output target/release --graphical "${args[@]}" | tee release-verification.txt
+      - name: Upload verification records
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: checks-${{ matrix.target }}
+          path: |
+            target/surefire-reports/*.xml
+            release-verification.txt
+            target/release/SHA256SUMS.txt
+          if-no-files-found: warn
+      - name: Upload release candidates
+        if: github.ref_type == 'tag' && github.event.repository.private == false && vars.BINARY_REDISTRIBUTION_CLEARED == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-${{ matrix.target }}
+          path: target/release/
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    if: github.ref_type == 'tag' && github.event.repository.private == false && vars.BINARY_REDISTRIBUTION_CLEARED == 'true'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: release-*
+          path: candidates
+      - name: Validate binaries and add corresponding source
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          mkdir published
+          for platform in Windows-x64 macOS-arm64 macOS-x64 Linux-x64; do
+            (
+              cd "candidates/release-$platform"
+              sha256sum --strict --check SHA256SUMS.txt
+              for asset in CyberCastle-"$version"-"$platform".*; do
+                test -s "$asset"
+                cp "$asset" ../../published/
+              done
+            )
+          done
+          cd published
+          base="CyberCastle-$version"
+          test -s "$base-Windows-x64.exe"
+          test -s "$base-macOS-arm64.dmg"
+          test -s "$base-macOS-x64.dmg"
+          test -s "$base-Linux-x64.deb"
+          test -s "$base-Linux-x64.AppImage" || test -s "$base-Linux-x64.tar.gz"
+          source_name=OpenJDK21U-jdk-sources_21.0.13.1_2.tar.gz
+          curl --fail --location --silent --show-error --retry 2             "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/$source_name" -o "$source_name"
+          curl --fail --location --silent --show-error --retry 2             https://codeload.github.com/kcat/openal-soft/tar.gz/d9fed51aa6391debc31dbbca550f055c980afe70 -o OpenAL-Soft-1.23.1-source.tar.gz
+          printf '%s  %s\n'             427e3eaec042f61c93258b5a42c86f3ddbad45a2ba95132dd4a3e3c07414bc8c "$source_name"             e6212437f103d15543cf4a478ef6c9a49b0dd5cff19c9f1a71183ab16a6da3fb OpenAL-Soft-1.23.1-source.tar.gz             | sha256sum --check
+          sha256sum -- * > SHA256SUMS.txt
+          sha256sum --strict --check SHA256SUMS.txt
+      - name: Publish public release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" published/* --verify-tag             --title "Cyber Castle $GITHUB_REF_NAME — Official Release"             --notes-file docs/RELEASE_NOTES.md --repo "$GITHUB_REPOSITORY"
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"             --json url,isDraft,isPrerelease,assets
