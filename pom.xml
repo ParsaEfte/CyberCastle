@@ -126,7 +126,6 @@
                                 <jdkPreference>preferJre</jdkPreference>
                                 <opts>
                                     <opt>--enable-native-access=ALL-UNNAMED</opt>
-                                    <opt>--sun-misc-unsafe-memory-access=allow</opt>
                                 </opts>
                             </jre>
                             <versionInfo>
@@ -175,8 +174,6 @@
                                 <argument>-XstartOnFirstThread</argument>
                                 <argument>--java-options</argument>
                                 <argument>--enable-native-access=ALL-UNNAMED</argument>
-                                <argument>--java-options</argument>
-                                <argument>--sun-misc-unsafe-memory-access=allow</argument>
                             </arguments>
                         </configuration>
                     </execution>
@@ -219,7 +216,7 @@
                                 <copy file="${project.build.directory}/${project.artifactId}-${project.version}.jar" tofile="${project.basedir}/dist/linux/game.jar"/>
                                 <echo file="${project.basedir}/dist/linux/run-linux.sh">#!/usr/bin/env bash
                                     DIR="$(cd "$(dirname "$0")" &amp;&amp; pwd)"
-                                    java --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -jar "$DIR/game.jar"
+                                    java --enable-native-access=ALL-UNNAMED -jar "$DIR/game.jar"
                                 </echo>
                                 <chmod file="${project.basedir}/dist/linux/run-linux.sh" perm="755"/>
                             </target>
