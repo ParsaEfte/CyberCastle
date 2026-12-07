@@ -142,7 +142,7 @@ def windows_package(app, work, prefix, output, graphical):
     payloads = list(intermediate.rglob("*.msi"))
     if len(payloads) != 1:
         raise ValueError(f"Unable to identify Windows installer payload: {payloads}")
-    run("msiexec.exe", "/a", payloads[0], "/qn", f"TARGETDIR={installed}", timeout=150)
+    run("lessmsi", "x", payloads[0], str(installed) + "\\", timeout=90)
     launchers = list(installed.rglob("Cyber Castle.exe"))
     if len(launchers) != 1:
         raise ValueError(f"Unable to identify Windows MSI launcher: {launchers}")

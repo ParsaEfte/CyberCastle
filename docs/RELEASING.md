@@ -12,7 +12,7 @@ mvn package
 python3 packaging/build.py --target macOS-arm64 --output target/release --graphical
 ```
 
-Use `macOS-x64`, `Windows-x64`, or `Linux-x64` on those hosts. Windows needs WiX 3.14 on PATH. Linux needs `dpkg-dev` and `fakeroot`. Under a headless Linux display, run the script through Xvfb with Mesa. Passing a verified `--appimagetool` and the matching `APPIMAGETOOL_RUNTIME_FILE` enables AppImage output. Otherwise the Linux build produces a portable tar.gz in addition to the DEB.
+Use `macOS-x64`, `Windows-x64`, or `Linux-x64` on those hosts. Windows needs WiX 3.14 and lessmsi on PATH. Linux needs `dpkg-dev` and `fakeroot`. Under a headless Linux display, run the script through Xvfb with Mesa. Passing a verified `--appimagetool` and the matching `APPIMAGETOOL_RUNTIME_FILE` enables AppImage output. Otherwise the Linux build produces a portable tar.gz in addition to the DEB.
 
 The packaging script verifies the game JAR, Java modules and notices, and platform-specific LWJGL natives. It runs the native launchers with Java configuration variables cleared, including a DMG copy or DEB extract on those platforms. The optional graphical check renders the menu with audio disabled and exits normally. It does not represent a full gameplay or manual installer test. The existing macOS game runners cover those gameplay paths separately.
 

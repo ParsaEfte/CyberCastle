@@ -71,6 +71,16 @@ jobs:
           }
           if (!(Test-Path "$bin\light.exe")) { throw 'WiX 3.14 tools are missing' }
           Add-Content -Path $env:GITHUB_PATH -Value $bin
+          $archive = Join-Path $env:RUNNER_TEMP 'lessmsi.zip'
+          Invoke-WebRequest 'https://github.com/activescott/lessmsi/releases/download/v2.12.10/lessmsi-v2.12.10.zip' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne 'b4848a10ddd66ef34310d1266b69a4cc96b77aba7c35297c490a34ea52b17016') {
+            throw 'Unexpected lessmsi SHA-256'
+          }
+          $tools = Join-Path $env:RUNNER_TEMP 'lessmsi'
+          Expand-Archive -Path $archive -DestinationPath $tools
+          $extractor = Get-ChildItem $tools -Recurse -Filter 'lessmsi.exe' | Select-Object -First 1
+          if (!$extractor) { throw 'lessmsi.exe is missing' }
+          Add-Content -Path $env:GITHUB_PATH -Value $extractor.DirectoryName
       - name: Install Linux packaging and display dependencies
         if: runner.os == 'Linux'
         run: |
