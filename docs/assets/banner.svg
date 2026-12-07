@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="490" viewBox="0 0 1440 490" role="img" aria-labelledby="title description">
+  <title id="title">Cyber Castle</title>
+  <desc id="description">A cinematic charcoal banner with an electric cyan castle and tank emblem and an original metallic Cyber Castle wordmark.</desc>
+  <defs>
+    <linearGradient id="metal" x2="0%" y2="100%">
+      <stop stop-color="#f8ffff"/>
+      <stop offset=".43" stop-color="#d5e4e9"/>
+      <stop offset=".49" stop-color="#9eb3bd"/>
+      <stop offset="1" stop-color="#637b8a"/>
+    </linearGradient>
+    <linearGradient id="letter" x1="0" x2="0" y1="0" y2="70" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fbffff"/>
+      <stop offset=".47" stop-color="#d0dce1"/>
+      <stop offset=".52" stop-color="#9cb1bd"/>
+      <stop offset="1" stop-color="#e1edf0"/>
+    </linearGradient>
+    <radialGradient id="sky" cx="25%" cy="52%" r="80%">
+      <stop stop-color="#19323f"/>
+      <stop offset=".57" stop-color="#111922"/>
+      <stop offset="1" stop-color="#090e15"/>
+    </radialGradient>
+    <pattern id="grid" width="31" height="31" patternUnits="userSpaceOnUse">
+      <path d="M31 0H0V31" fill="none" stroke="#64cbde" stroke-opacity=".115"/>
+    </pattern>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0h1440v490H0z"/>
+  <path fill="url(#grid)" d="M0 0h1440v490H0z"/>
+  <path fill="#0a1018" fill-opacity=".72" d="M0 364h115l80-52h475l85 53h366l98-61h221v186H0Z"/>
+  <path d="M0 408h170l66-42h430l74 42h397l91-58h212M0 421h181l67-42h409l79 42h411l92-58h201" fill="none" stroke="#324758" stroke-width="2"/>
+  <path d="M0 56h230l42-26h945l43 26h180M0 65h240l40-25h927l44 25h189" fill="none" stroke="#324758" stroke-width="2"/>
+  <path d="M46 118V90h47m1301 28V90h-47M46 349v43h47m1301-43v43h-47" fill="none" stroke="#59e8f7" stroke-width="2"/>
+  <path d="M166 244 268 83h138l102 161-102 161H268Z" fill="none" stroke="#62becd" stroke-opacity=".28"/>
+  <path d="M183 244 278 97h120l94 147-94 147H278Z" fill="none" stroke="#62becd" stroke-opacity=".15"/>
+  <g transform="translate(213 113) scale(1.29)">
+  <g stroke-linejoin="bevel">
+    <path d="M12 37 96 5l84 32v94l-25 34-59 31-59-31-25-34Z" fill="#121923" stroke="#516877" stroke-width="2"/>
+    <path d="M12 60V37L96 5l84 32v23M12 122v9l25 34 59 31 59-31 25-34v-9" fill="none" stroke="#56efff" stroke-width="3"/>
+    <path d="M23 45 96 17l73 28v82l-22 30-51 27-51-27-22-30Z" fill="none" stroke="#355161"/>
+    <path d="M32 46v42m128-42v42M31 122l16 31 49 24 48-24 17-31" fill="none" stroke="#203845" stroke-width="2"/>
+    <path d="M39 99V58h10v10h8V58h10v44m15-22V42h9v10h10V42h9v38m15 22V58h10v10h8V58h10v41" fill="#263743" stroke="#869ba7" stroke-width="2"/>
+    <path d="M40 89h23m66 0h23M96 62v14" fill="none" stroke="#58efff" stroke-width="2"/>
+    <path d="m43 129 12-24 20-9 13-16h30l8 9h43v9h-47l-8 9 22 11 14 23H42Z" fill="url(#metal)" stroke="#0c1218" stroke-width="2"/>
+    <path d="M57 114h43l24 7 11 13H47Z" fill="#637783"/>
+    <path d="M39 137h113l6 10-10 13H47l-14-12Z" fill="#0b1017" stroke="#b6c8ce" stroke-width="2"/>
+    <path d="M49 148h96M52 132h20m55 0h10m-47-40h19" fill="none" stroke="#58efff" stroke-width="2"/>
+    <path d="M90 173h12" stroke="#58efff" stroke-width="2"/>
+  </g></g>
+  <path d="M523 136h84l12-10h681m-777 214h750l26-17" fill="none" stroke="#557580" stroke-width="2"/>
+  <path d="M523 136h84l12-10h52m575 214h27l26-17" fill="none" stroke="#55e8f8" stroke-width="3"/>
+  <g transform="translate(523 170) scale(1.28)" fill="url(#letter)" fill-rule="evenodd"><path d="M48 0H13L0 13V57L13 70H48V58H19L13 52V18L19 12H48Z" transform="translate(0)"/><path d="M0 0H14L25 25L36 0H50L32 39V70H18V39Z" transform="translate(57)"/><path d="M0 0H36L49 12V28L42 34L50 42V58L38 70H0ZM13 12V28H32L36 24V16L32 12ZM13 40V58H33L37 54V45L32 40Z" transform="translate(114)"/><path d="M0 0H47V12H13V28H40V40H13V58H47V70H0Z" transform="translate(171)"/><path d="M0 0H36L49 13V34L39 44L51 70H36L24 45H13V70H0ZM13 12V33H31L36 28V17L31 12Z" transform="translate(228)"/><path d="M48 0H13L0 13V57L13 70H48V58H19L13 52V18L19 12H48Z" transform="translate(312)"/><path d="M16 0H35L51 70H37L34 54H16L13 70H0ZM18 42H32L26 13H24Z" transform="translate(369)"/><path d="M48 0H13L0 13V29L12 41H31L36 46V53L31 58H0V70H35L49 56V41L37 29H18L13 24V17L18 12H48Z" transform="translate(426)"/><path d="M0 0H50V12H32V70H18V12H0Z" transform="translate(483)"/><path d="M0 0H13V58H47V70H0Z" transform="translate(540)"/><path d="M0 0H47V12H13V28H40V40H13V58H47V70H0Z" transform="translate(597)"/></g>
+  <text x="525" y="304" fill="#9eeef6" font-family="sans-serif" font-size="22" font-weight="700" letter-spacing="6">FIRST-PERSON TANK ACTION RPG</text>
+  <path d="M0 485h364l27-19h658l27 19h364" fill="none" stroke="#2e626d" stroke-width="2"/>
+</svg>
