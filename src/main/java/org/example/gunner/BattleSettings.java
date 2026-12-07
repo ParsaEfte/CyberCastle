@@ -1,5 +1,7 @@
 package org.example.gunner;
 
+import org.example.core.UserData;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,8 +20,8 @@ public record BattleSettings(float sensitivity, boolean invertY, float fov, floa
 
     public static BattleSettings load() {
         Properties data = new Properties();
-        Path file = Path.of(System.getProperty("cybercastle.settings",
-                Path.of(System.getProperty("user.home"), ".cyber-castle", "battle.properties").toString()));
+        String override = System.getProperty("cybercastle.settings");
+        Path file = override == null ? UserData.file("battle.properties") : Path.of(override);
         if (Files.isRegularFile(file)) {
             try (var input = Files.newInputStream(file)) {
                 data.load(input);

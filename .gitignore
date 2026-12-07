@@ -5,6 +5,7 @@ target/
 /dist/
 dependency-reduced-pom.xml
 *.class
+__pycache__/
 !.mvn/wrapper/maven-wrapper.jar
 
 # IDE files

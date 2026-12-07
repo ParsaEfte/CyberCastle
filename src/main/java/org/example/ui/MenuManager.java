@@ -1,5 +1,7 @@
 package org.example.ui;
 
+import org.example.core.ReleaseInfo;
+
 import com.jme3.asset.AssetManager;
 import com.jme3.font.BitmapFont;
 import com.jme3.font.BitmapText;
@@ -95,7 +97,7 @@ public class MenuManager {
 
         BitmapText subTitle = new BitmapText(defaultFont, false);
         subTitle.setSize(defaultFont.getCharSet().getRenderedSize() * 1.15f);
-        subTitle.setText("TACTICAL 3D TANK ARENA");
+        subTitle.setText("TACTICAL 3D TANK ARENA  /  v" + ReleaseInfo.VERSION);
         subTitle.setColor(new ColorRGBA(0.6f, 0.75f, 0.9f, 1.0f));
         subTitle.setLocalTranslation(cardX + 160, cardY + cardH - 100, 2);
         menuGuiNode.attachChild(subTitle);

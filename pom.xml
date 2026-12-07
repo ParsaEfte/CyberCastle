@@ -6,21 +6,14 @@
 
     <groupId>org.example</groupId>
     <artifactId>tank3d</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
+    <name>Cyber Castle</name>
 
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jme3.version>3.7.0-stable</jme3.version>
     </properties>
-
-    <repositories>
-        <repository>
-            <id>jcenter</id>
-            <url>https://jcenter.bintray.com</url>
-        </repository>
-    </repositories>
 
     <dependencies>
         <!-- jME3 Core -->
@@ -67,159 +60,46 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes><exclude>cybercastle-build.properties</exclude></excludes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <includes><include>cybercastle-build.properties</include></includes>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-shade-plugin</artifactId>
-                <version>3.5.1</version>
-                <executions>
-                    <execution>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>shade</goal>
-                        </goals>
-                        <configuration>
-                            <shadedArtifactAttached>false</shadedArtifactAttached>
-                            <transformers>
-                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>org.example.core.Launcher</mainClass>
-                                </transformer>
-                            </transformers>
-                            <filters>
-                                <filter>
-                                    <artifact>*:*</artifact>
-                                    <excludes>
-                                        <exclude>META-INF/*.SF</exclude>
-                                        <exclude>META-INF/*.DSA</exclude>
-                                        <exclude>META-INF/*.RSA</exclude>
-                                    </excludes>
-                                </filter>
-                            </filters>
-                        </configuration>
-                    </execution>
-                </executions>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <configuration>
+                    <outputDirectory>${project.build.directory}/desktop-input</outputDirectory>
+                    <archive>
+                        <manifest>
+                            <mainClass>org.example.core.Launcher</mainClass>
+                            <addClasspath>true</addClasspath>
+                            <classpathPrefix>lib/</classpathPrefix>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                        </manifest>
+                    </archive>
+                </configuration>
             </plugin>
-
-            <plugin>
-                <groupId>com.akathist.maven.plugins.launch4j</groupId>
-                <artifactId>launch4j-maven-plugin</artifactId>
-                <version>2.4.1</version>
-                <executions>
-                    <execution>
-                        <id>build-exe</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>launch4j</goal>
-                        </goals>
-                        <configuration>
-                            <headerType>gui</headerType>
-                            <jar>${project.build.directory}/${project.artifactId}-${project.version}.jar</jar>
-                            <outfile>${project.build.directory}/CyberCastle.exe</outfile>
-                            <classPath>
-                                <mainClass>org.example.core.Launcher</mainClass>
-                                <preCp>anything</preCp>
-                            </classPath>
-                            <jre>
-                                <path>./jre</path>
-                                <bundledJre64Bit>true</bundledJre64Bit>
-                                <minVersion>21</minVersion>
-                                <jdkPreference>preferJre</jdkPreference>
-                                <opts>
-                                    <opt>--enable-native-access=ALL-UNNAMED</opt>
-                                </opts>
-                            </jre>
-                            <versionInfo>
-                                <fileVersion>1.0.0.0</fileVersion>
-                                <txtFileVersion>1.0.0.0</txtFileVersion>
-                                <fileDescription>Cyber Castle 3D Tank Battle</fileDescription>
-                                <copyright>2026</copyright>
-                                <productVersion>1.0.0.0</productVersion>
-                                <txtProductVersion>1.0.0.0</txtProductVersion>
-                                <productName>Cyber Castle</productName>
-                                <internalName>CyberCastle</internalName>
-                                <originalFilename>CyberCastle.exe</originalFilename>
-                            </versionInfo>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.1.1</version>
-                <executions>
-                    <execution>
-                        <id>build-dmg</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>exec</goal>
-                        </goals>
-                        <configuration>
-                            <executable>jpackage</executable>
-                            <arguments>
-                                <argument>--type</argument>
-                                <argument>dmg</argument>
-                                <argument>--name</argument>
-                                <argument>CyberCastle</argument>
-                                <argument>--input</argument>
-                                <argument>${project.build.directory}</argument>
-                                <argument>--main-jar</argument>
-                                <argument>${project.artifactId}-${project.version}.jar</argument>
-                                <argument>--main-class</argument>
-                                <argument>org.example.core.Launcher</argument>
-                                <argument>--dest</argument>
-                                <argument>${project.build.directory}/dmg-out</argument>
-                                <argument>--java-options</argument>
-                                <argument>-XstartOnFirstThread</argument>
-                                <argument>--java-options</argument>
-                                <argument>--enable-native-access=ALL-UNNAMED</argument>
-                            </arguments>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-antrun-plugin</artifactId>
-                <version>3.1.0</version>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.7.0</version>
                 <executions>
                     <execution>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>run</goal>
-                        </goals>
+                        <id>desktop-runtime-dependencies</id>
+                        <phase>prepare-package</phase>
+                        <goals><goal>copy-dependencies</goal></goals>
                         <configuration>
-                            <target>
-                                <delete dir="${project.basedir}/dist/linux" failonerror="false"/>
-                                <delete dir="${project.basedir}/dist/macos" failonerror="false"/>
-
-                                <delete failonerror="false">
-                                    <fileset dir="${project.basedir}/dist/windows" erroronmissingdir="false">
-                                        <include name="*"/>
-                                    </fileset>
-                                </delete>
-                                <mkdir dir="${project.basedir}/dist/windows"/>
-                                <mkdir dir="${project.basedir}/dist/linux"/>
-                                <mkdir dir="${project.basedir}/dist/macos"/>
-
-                                <copy todir="${project.basedir}/dist/macos">
-                                    <fileset dir="${project.build.directory}/dmg-out">
-                                        <include name="*.dmg"/>
-                                    </fileset>
-                                </copy>
-
-                                <copy file="${project.build.directory}/CyberCastle.exe" todir="${project.basedir}/dist/windows"/>
-                                <copy file="${project.build.directory}/${project.artifactId}-${project.version}.jar" tofile="${project.basedir}/dist/windows/CyberCastle.jar"/>
-
-                                <copy file="${project.build.directory}/${project.artifactId}-${project.version}.jar" tofile="${project.basedir}/dist/linux/game.jar"/>
-                                <echo file="${project.basedir}/dist/linux/run-linux.sh">#!/usr/bin/env bash
-                                    DIR="$(cd "$(dirname "$0")" &amp;&amp; pwd)"
-                                    java --enable-native-access=ALL-UNNAMED -jar "$DIR/game.jar"
-                                </echo>
-                                <chmod file="${project.basedir}/dist/linux/run-linux.sh" perm="755"/>
-                            </target>
+                            <includeScope>runtime</includeScope>
+                            <outputDirectory>${project.build.directory}/desktop-input/lib</outputDirectory>
                         </configuration>
                     </execution>
                 </executions>

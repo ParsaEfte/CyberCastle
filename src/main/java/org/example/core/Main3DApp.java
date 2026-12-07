@@ -113,10 +113,11 @@ public class Main3DApp extends SimpleApplication implements ActionListener, RawI
     public static void main(String[] args) {
         Main3DApp app = new Main3DApp();
         AppSettings settings = new AppSettings(true);
-        settings.setTitle("Cyber Castle - 3D Tank Battle");
+        settings.setTitle("Cyber Castle " + ReleaseInfo.VERSION);
         settings.setResolution(1280, 720);
         settings.setSamples(4);
         settings.setVSync(true);
+        if (ReleaseVerification.startupRequested()) settings.setAudioRenderer(null);
 
         app.setSettings(settings);
         app.setShowSettings(false);
@@ -149,7 +150,7 @@ public class Main3DApp extends SimpleApplication implements ActionListener, RawI
         ItemRegistry registry = ItemRegistry.load();
         String saveOverride = System.getProperty("cybercastle.inventory.path");
         Path save = saveOverride != null ? Path.of(saveOverride) : developer || Boolean.getBoolean("cybercastle.inventory.memory")
-                ? null : Path.of(System.getProperty("user.home"), ".cyber-castle", "inventory.json");
+                ? null : UserData.file("inventory.json");
         inventory = new InventoryService(registry, new InventoryStore(save));
         WeaponRegistry weapons = WeaponRegistry.load(registry);
         TankRegistry tanks = TankRegistry.load(weapons);
@@ -537,10 +538,15 @@ public class Main3DApp extends SimpleApplication implements ActionListener, RawI
         if (combatManager != null) combatManager.clearBattle();
         if (mapManager != null) mapManager.clear();
         super.destroy();
+        ReleaseVerification.stopped();
     }
 
     @Override
     public void simpleUpdate(float tpf) {
+        if (ReleaseVerification.frame()) {
+            stop();
+            return;
+        }
         if (currentState == GameState.GARAGE) {
             garage.update(tpf);
             return;

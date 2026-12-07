@@ -8,6 +8,8 @@ import java.util.logging.Logger;
 public class Launcher {
 
     public static void main(String[] args) {
+        if (ReleaseVerification.configure(args)) return;
+        if (!ReleaseVerification.startupRequested()) org.example.util.GameLogger.enableFileLog(UserData.directory());
 
         Logger.getLogger("com.jme3").setLevel(Level.WARNING);
         Logger.getLogger("org.lwjgl").setLevel(Level.WARNING);
