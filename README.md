@@ -98,7 +98,7 @@ Captured in the game with the macOS graphical runners.
 Install Git, JDK 21, and Maven. Set `JAVA_HOME` to the JDK 21 installation and confirm that `mvn -version` reports Java 21. Run the game from a graphical desktop session.
 
 ```sh
-git clone https://github.com/GavinRuff007/tankWar.git
+git clone https://github.com/ParsaEfte/tankWar.git
 cd tankWar
 mvn compile
 mvn dependency:build-classpath "-Dmdep.outputFile=target/runtime-classpath"
