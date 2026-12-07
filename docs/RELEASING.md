@@ -18,8 +18,8 @@ The packaging script verifies the game JAR, Java modules and notices, and platfo
 
 ## Publishing
 
-The [Desktop release workflow](../.github/workflows/release.yml) validates packages on Windows x64, macOS Apple Silicon, macOS Intel, and Linux x64. Commit pushes to main and manual dispatch can run validation without publishing binaries. The release tag must match the POM version. The publishing job requires all four package jobs, a public repository, and documented redistribution clearance. It attaches SHA-256 digests and corresponding Temurin and OpenAL Soft source archives.
+The [Desktop release workflow](../.github/workflows/release.yml) validates packages on Windows x64, macOS Apple Silicon, macOS Intel, and Linux x64. Commit pushes to main and manual dispatch can run validation without publishing binaries. The release tag must match the POM version. The publishing job requires all four package jobs and a public repository. It attaches SHA-256 digests and corresponding Temurin and OpenAL Soft source archives.
 
-Before pushing `v1.0.0`, check the native verification results, asset provenance, and license requirements. Set the repository Actions variable `BINARY_REDISTRIBUTION_CLEARED` to `true` after confirming the redistribution review. Keep the official tag unused until the checks are complete. No credentials belong in the repository. Apple Developer ID signing and notarization require an authorized signing identity and credentials.
+Before pushing an official version tag, check the native verification results, asset provenance, and license requirements. No credentials belong in the repository. Apple Developer ID signing and notarization require an authorized signing identity and credentials.
 
 Read the [asset audit and third-party notices](../packaging/THIRD_PARTY_NOTICES.md) before publishing.

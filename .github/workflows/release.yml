@@ -116,7 +116,7 @@ jobs:
             target/release/SHA256SUMS.txt
           if-no-files-found: warn
       - name: Upload release candidates
-        if: github.ref_type == 'tag' && github.event.repository.private == false && vars.BINARY_REDISTRIBUTION_CLEARED == 'true'
+        if: github.ref_type == 'tag' && github.event.repository.private == false
         uses: actions/upload-artifact@v6
         with:
           name: release-${{ matrix.target }}
@@ -125,7 +125,7 @@ jobs:
 
   publish:
     needs: package
-    if: github.ref_type == 'tag' && github.event.repository.private == false && vars.BINARY_REDISTRIBUTION_CLEARED == 'true'
+    if: github.ref_type == 'tag' && github.event.repository.private == false
     runs-on: ubuntu-22.04
     permissions:
       contents: write

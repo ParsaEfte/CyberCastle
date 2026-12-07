@@ -12,8 +12,6 @@ a license to Cyber Castle's source code.
 - lwjgl3-awt 0.1.8 includes its upstream license in META-INF/LICENSE.
 - The bundled OpenJDK runtime retains its legal/ directory. The runtime
   release file identifies the exact vendor, version, and source revision.
-- The maze meshes match filenames from Kenney's modular kits, published under
-  CC0. See the release checklist for the outstanding exact asset audit.
 
 Before public distribution, provide access to corresponding source with the
 binary downloads for the shipped OpenJDK and OpenAL Soft builds. Keep the
@@ -24,4 +22,5 @@ dependency JARs separate so OpenAL Soft can be replaced independently. See docs/
 - `sounds/shoot.wav` matches `alienshoot1.wav` from Robin Lamb's [Space Shoot Sounds](https://opengameart.org/content/space-shoot-sounds), CC0. SHA-256 `0d641e6ef073f18e6919884fa1c67356ee880ad5dfca4924ed675148dcb8986d`.
 - `sounds/explosion.wav` matches `explosion_1.wav` from Kutejnikov's [Explosion](https://opengameart.org/content/explosion-8), CC0. SHA-256 `8f91a1e428c5833f1a4881827396dc90725e464b76b402ca1314e8d871a51035`.
 - The nine `Textures/Explosion` PNGs match the corresponding [Kenney Smoke Particles archive mirror](https://github.com/GeorgeQLe/assets-vfx-particles/tree/main/assets/kenney/smoke-particles/PNG/Explosion) by Git blob hash. [Kenney documents the pack as CC0](https://kenney.nl/assets/smoke-particles).
+- All 12 GLBs and the colormap in `Models/` match the [Kenney Modular Dungeon Kit archive mirror](https://github.com/OmniTender-Systems/game-3d-assets/tree/main/vendor/kenney/modular-dungeon-kit) by Git blob hash. [Kenney documents the kit as CC0](https://kenney.nl/assets/modular-dungeon-kit).
 - AppImage builds also contain the [AppImage Type 2 runtime](https://github.com/AppImage/type2-runtime) and the bundled MIT notice.

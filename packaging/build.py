@@ -96,7 +96,8 @@ def packaged_file(folder, suffix, destination):
     matches = list(folder.glob(f"*{suffix}"))
     if len(matches) != 1 or matches[0].stat().st_size == 0:
         raise ValueError(f"Expected one nonempty {suffix} in {folder}, got {matches}")
-    return matches[0].replace(destination)
+    shutil.copy2(matches[0], destination)
+    return destination
 
 
 def mac_package(app, work, prefix, output, graphical):
@@ -123,8 +124,10 @@ def mac_package(app, work, prefix, output, graphical):
 
 def windows_package(app, work, prefix, output, graphical):
     packages = work / "installer"
+    intermediate = work / "windows-build"
     run(jdk_tool("jpackage"), "--type", "exe", "--name", "Cyber Castle", "--app-version", VERSION,
         "--app-image", app, "--icon", ROOT / "packaging/icons/CyberCastle.ico", "--dest", packages,
+        "--temp", intermediate,
         "--win-menu", "--win-menu-group", "Cyber Castle", "--win-shortcut-prompt", "--win-dir-chooser",
         "--win-per-user-install", "--win-upgrade-uuid", "6e6081b9-2cf3-4f66-87fb-e303155f088e")
     installer = packaged_file(packages, ".exe", output / f"{prefix}.exe")
@@ -136,8 +139,14 @@ def windows_package(app, work, prefix, output, graphical):
         if stream.read(6) != b"PE\0\0\x64\x86":
             raise ValueError("Windows installer is not x64")
     installed = work / "Installed Cyber Castle é"
-    shutil.copytree(app, installed)
-    verify_launch([launcher(installed)], work, graphical)
+    payloads = list(intermediate.rglob("*.msi"))
+    if len(payloads) != 1:
+        raise ValueError(f"Unable to identify Windows installer payload: {payloads}")
+    run("msiexec.exe", "/a", payloads[0], "/qn", f"TARGETDIR={installed}", timeout=150)
+    launchers = list(installed.rglob("Cyber Castle.exe"))
+    if len(launchers) != 1:
+        raise ValueError(f"Unable to identify Windows MSI launcher: {launchers}")
+    verify_launch(launchers, work, graphical)
     return [installer]
 
 
