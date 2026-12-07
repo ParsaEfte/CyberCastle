@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### 1.0.0
+
+- Build native desktop installers with bundled Java 21 and the Cyber Castle icon.
+- Store saves, settings, and logs in the operating system’s per-user directory. Copy legacy saves without replacing newer profiles.
+- Verify native packages and record SHA-256 checksums in GitHub Actions.
+
 ### Phase 6
 
 The Phase 6 development release includes Java 21 launchers, verified macOS startup, original SVG branding, and a gameplay screenshot gallery. Feature development is paused.

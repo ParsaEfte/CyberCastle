@@ -24,7 +24,7 @@ Select **Start Battle → battlefield → tank count**. The count includes your 
 
 ## Gunner and radar settings
 
-Create `~/.cyber-castle/battle.properties` to override gameplay defaults. Launch with `-Dcybercastle.settings=/path/to/battle.properties` to use another file. Changes apply on the next launch. Values outside the supported ranges use defaults.
+Create `battle.properties` in the [player data directory](docs/INSTALL.md#player-data) to override gameplay defaults. Launch with `-Dcybercastle.settings=/path/to/battle.properties` to use another file. Changes apply on the next launch. Values outside the supported ranges use defaults.
 
 | Property | Default | Accepted values |
 | --- | --- | --- |

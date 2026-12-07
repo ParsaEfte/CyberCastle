@@ -12,7 +12,20 @@
   <img src="docs/assets/release-badges.svg" alt="Java 21 · jMonkeyEngine 3.7 · Maven · 64 JUnit tests passing · macOS verified · Windows and Linux packages built">
 </p>
 
-<p align="center"><strong>Phase 6 · Playable development release</strong></p>
+<p align="center"><strong>Version 1.0.0 · Phase 6</strong></p>
+
+## Download
+
+The v1.0.0 downloads will appear on the [official Releases page](https://github.com/ParsaEfte/CyberCastle/releases) after verification. The planned packages include Java 21 and require an OpenGL 3.2-capable graphics driver.
+
+| Platform | How to install |
+| --- | --- |
+| Windows x64 | Run the EXE installer and launch from the Start Menu. |
+| macOS Apple Silicon | Open the ARM64 DMG and drag Cyber Castle into Applications. |
+| macOS Intel | Open the x64 DMG and drag Cyber Castle into Applications. |
+| Linux x64 | Install the DEB or run the portable AppImage. A self-contained tar.gz is the AppImage fallback. |
+
+[Installation and system requirements](docs/INSTALL.md) · [v1.0.0 release notes](docs/RELEASE_NOTES.md)
 
 ## About the game
 
@@ -93,54 +106,18 @@ Captured in the game with the macOS graphical runners.
 | --- | --- | --- |
 | ![Iron Behemoth in Industrial Complex](docs/screenshots/iron-behemoth.png) | ![Frost Sentinel in Frozen Fortress](docs/screenshots/frost-sentinel.png) | ![Cyber Overlord in Cyber Castle](docs/screenshots/cyber-overlord.png) |
 
-## Quick start
+## Developer quick start
 
-Install Git, JDK 21, and Maven. Set `JAVA_HOME` to the JDK 21 installation and confirm that `mvn -version` reports Java 21. Run the game from a graphical desktop session.
-
-```sh
-git clone https://github.com/ParsaEfte/tankWar.git
-cd tankWar
-mvn compile
-mvn dependency:build-classpath "-Dmdep.outputFile=target/runtime-classpath"
-```
-
-**macOS**
+Install Git, JDK 21, and Maven. Set `JAVA_HOME` to JDK 21 and confirm it with `mvn -version`.
 
 ```sh
-java -XstartOnFirstThread -cp "target/classes:$(cat target/runtime-classpath)" org.example.core.Launcher
-```
-
-**Linux**
-
-```sh
-java -cp "target/classes:$(cat target/runtime-classpath)" org.example.core.Launcher
-```
-
-**Windows PowerShell**
-
-```powershell
-$runtimeClasspath = (Get-Content target/runtime-classpath -Raw).Trim()
-java -cp "target/classes;$runtimeClasspath" org.example.core.Launcher
-```
-
-From the main menu, choose **Start Battle**, a battlefield, and a tank count. Visit **Tank Garage** to change the chassis, weapons, or equipment.
-
-### Test and package
-
-```sh
+git clone https://github.com/ParsaEfte/CyberCastle.git
+cd CyberCastle
 mvn test
 mvn package
 ```
 
-Run the full package pipeline on macOS with JDK 21 and its `jpackage` command on `PATH`. Maven Shade builds the game JAR, Launch4j generates the Windows launcher, and `jpackage` creates the DMG. The package phase refreshes the generated `dist/` directories.
-
-| Platform | Generated output | Verification |
-| --- | --- | --- |
-| macOS | `dist/macos/CyberCastle-1.0.dmg` | Package built and desktop runtime verified |
-| Windows | `dist/windows/CyberCastle.exe`, `dist/windows/CyberCastle.jar` | Packages built. Runtime verification pending. |
-| Linux | `dist/linux/game.jar`, `dist/linux/run-linux.sh` | Packages built. Runtime verification pending. |
-
-Windows can run `java -jar dist/windows/CyberCastle.jar` with Java 21. The Windows executable is configured to look for a Java runtime in a sibling `jre` directory. On Linux, run `bash dist/linux/run-linux.sh` with Java 21 on `PATH`.
+On macOS, launch from a logged-in desktop with `java -XstartOnFirstThread -jar target/desktop-input/tank3d-1.0.0.jar`. On Windows and Linux, omit `-XstartOnFirstThread`. For native installers and reproduction instructions, see [Building and verifying the desktop release](docs/RELEASING.md).
 
 ## Controls
 
@@ -198,12 +175,12 @@ Navigation generation took 4.18–6.50 ms across these samples. Iron Behemoth’
 
 ## Testing
 
-Java 21 passes **64 JUnit tests**. macOS graphical runners verified gunner controls, inventory, and Garage integration across all six arenas. The Normal encounter runner finished all three Survival waves and all three boss fights through scripted first-person controls, reached phase three on each boss, collected the victory rewards, and reloaded the victory records. A separate staged Nightmare run captured an elite contact.
+Java 21 passes **66 JUnit tests**, including all 64 Phase 6 tests and two profile migration tests. macOS graphical runners verified gunner controls, inventory, and Garage integration across all six arenas. The Normal encounter runner finished all three Survival waves and all three boss fights through scripted first-person controls, reached phase three on each boss, collected the victory rewards, and reloaded the victory records. A separate staged Nightmare run captured an elite contact.
 
-To repeat the desktop checks on macOS after running the build and classpath commands above:
+To repeat the desktop checks on macOS:
 
 ```sh
-mvn test-compile
+mvn test-compile dependency:build-classpath "-Dmdep.outputFile=target/runtime-classpath"
 for runner in GraphicalSmoke InventoryGraphicalSmoke GarageGraphicalSmoke EncounterGraphicalSmoke; do
   java -Djava.awt.headless=true -XstartOnFirstThread \
     -cp "target/test-classes:target/classes:$(cat target/runtime-classpath)" \
