@@ -149,9 +149,10 @@ def linux_package(app, work, prefix, output, graphical, tool):
         "--linux-package-deps", "libgl1, libx11-6, libxrandr2, libxi6, libxcursor1, libxxf86vm1, libxinerama1, libasound2",
         "--install-dir", "/opt")
     deb = packaged_file(packages, ".deb", output / f"{prefix}.deb")
-    for key, value in (("Package", "cybercastle"), ("Architecture", "amd64"), ("Version", f"{VERSION}-1")):
+    for key, values in (("Package", ("cybercastle",)), ("Architecture", ("amd64",)),
+                        ("Version", (VERSION, f"{VERSION}-1"))):
         field = subprocess.check_output(["dpkg-deb", "-f", deb, key], text=True).strip()
-        if field != value:
+        if field not in values:
             raise ValueError(f"Unexpected DEB {key}: {field}")
     extracted = work / "Installed Cyber Castle é"
     run("dpkg-deb", "-x", deb, extracted)

@@ -25,7 +25,7 @@ class ItemEconomyTest {
         String json;
         try (var stream = getClass().getResourceAsStream("/Items/catalog.json")) {
             assertNotNull(stream);
-            json = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+            json = new String(stream.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
         }
         reject(json.replace("\"capacity\": 24", "\"capacity\": 0"));
         reject(json.replace("\"maxStack\": 36", "\"maxStack\": \"36\""));
