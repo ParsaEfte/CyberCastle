@@ -14,24 +14,43 @@ import com.jme3.scene.SceneGraphVisitor;
 import com.jme3.scene.Spatial;
 import com.jme3.scene.shape.Box;
 import com.jme3.scene.shape.Cylinder;
+import org.example.gunner.TurretAim;
+import org.example.arsenal.DamageProfile;
+import org.example.arsenal.TankDefinition;
+import org.example.arsenal.WeaponDefinition;
+import org.example.arsenal.GarageProfile;
+import org.example.items.TankStats;
+import org.example.items.TankVitals;
+import org.example.map.MapManager;
+import org.example.map.NavigationManager;
 
 public class Tank3D {
 
     private final Node tankNode;
-    private final Node turretNode;
+    private final Node turretNode = new Node("Turret yaw");
+    private final Node cannonNode = new Node("Cannon elevation");
+    private final Node muzzle = new Node("Muzzle");
+    private Geometry barrelGeo;
     private final Node healthHudNode;
     private final AssetManager assetManager;
     private final ColorRGBA primaryColor;
     private final String name;
 
-    private int health = 3;
+    private final TankDefinition definition;
+    private final TankVitals vitals;
+    private TankStats.Effective effective;
+    private final int barrelVariant;
+    private WeaponDefinition weapon = WeaponDefinition.STANDARD;
+    private float velocity;
+    private float empTime;
+    private float empSlow;
+    private int hitSequence;
+    private final Vector3f hitDirection = new Vector3f(0, 0, -1);
+    private TankStats stats = TankStats.BASE;
+    private float lastDisplayedHealth;
     private boolean alive = true;
-    private boolean invincible = false;
-    private long invincibleStartTime = 0;
-    private static final long INVINCIBLE_DURATION = 1500;
+    private float damageImmunity;
 
-    private final float moveSpeed = 8.0f;
-    private final float rotateSpeed = 2.4f;
     private float currentYaw = 0f;
 
     private boolean movingForward = false;
@@ -48,22 +67,32 @@ public class Tank3D {
     private static final float BEAM_RADIUS = 0.07f;
 
     public Tank3D(String name, Vector3f startPos, ColorRGBA color, AssetManager assetManager, Node rootNode) {
+        this(name, startPos, color, assetManager, rootNode, TankDefinition.LEGACY, 0, 0);
+    }
+
+    public Tank3D(String name, Vector3f startPos, ColorRGBA color, AssetManager assetManager, Node rootNode,
+                 TankDefinition definition, int turretVariant, int barrelVariant) {
         this.name = name;
+        this.definition = definition;
+        this.barrelVariant = barrelVariant;
+        this.vitals = new TankVitals(definition.base().hull());
+        this.lastDisplayedHealth = vitals.hull();
+        this.stats = new TankStats(definition.base().armor(), 1, 1, 1, 1, 1, 1, 0);
+        this.effective = stats.forChassis(definition.base());
         this.assetManager = assetManager;
         this.primaryColor = color;
 
         this.tankNode = new Node("TankNode_" + name);
-        this.turretNode = new Node("TurretNode");
         this.healthHudNode = new Node("HealthHudNode");
 
-        buildCompactTankGeometry();
+        buildCompactTankGeometry(turretVariant);
         buildHorizontalHealthBeam();
 
         tankNode.setLocalTranslation(startPos);
         rootNode.attachChild(tankNode);
     }
 
-    private void buildCompactTankGeometry() {
+    private void buildCompactTankGeometry(int turretVariant) {
         Material bodyMat = new Material(assetManager, "Common/MatDefs/Light/Lighting.j3md");
         bodyMat.setBoolean("UseMaterialColors", true);
         bodyMat.setColor("Diffuse", primaryColor);
@@ -74,38 +103,103 @@ public class Tank3D {
         darkMat.setColor("Diffuse", new ColorRGBA(0.18f, 0.18f, 0.22f, 1.0f));
         darkMat.setColor("Ambient", new ColorRGBA(0.15f, 0.15f, 0.18f, 1.0f));
 
-        Box bodyBox = new Box(0.6f, 0.22f, 0.8f);
+        TankDefinition.Visual visual = definition.visual();
+        Box bodyBox = new Box(0.6f * visual.width(), 0.22f * visual.height(), 0.8f * visual.length());
         Geometry bodyGeo = new Geometry("Chassis", bodyBox);
         bodyGeo.setMaterial(bodyMat);
         bodyGeo.setLocalTranslation(0, 0.32f, 0);
         tankNode.attachChild(bodyGeo);
 
-        Box trackBox = new Box(0.18f, 0.25f, 0.9f);
+        Box trackBox = new Box(0.18f * visual.width(), 0.25f, 0.9f * visual.length());
 
         Geometry leftTrack = new Geometry("LeftTrack", trackBox);
         leftTrack.setMaterial(darkMat);
-        leftTrack.setLocalTranslation(-0.75f, 0.25f, 0);
+        leftTrack.setLocalTranslation(-0.75f * visual.width(), 0.25f, 0);
         tankNode.attachChild(leftTrack);
 
         Geometry rightTrack = new Geometry("RightTrack", trackBox);
         rightTrack.setMaterial(darkMat);
-        rightTrack.setLocalTranslation(0.75f, 0.25f, 0);
+        rightTrack.setLocalTranslation(0.75f * visual.width(), 0.25f, 0);
         tankNode.attachChild(rightTrack);
 
-        Box turretBox = new Box(0.4f, 0.2f, 0.45f);
-        Geometry turretGeo = new Geometry("Turret", turretBox);
-        turretGeo.setMaterial(bodyMat);
-        turretGeo.setLocalTranslation(0, 0.2f, 0);
-        turretNode.attachChild(turretGeo);
+        float turretScale = visual.turret();
+        Geometry turret = new Geometry("Turret", turretVariant == 1
+                ? new Cylinder(2, 8, 0.43f * turretScale, 0.32f, true)
+                : new Box(0.4f * turretScale, turretVariant == 2 ? 0.14f : 0.2f, 0.45f * turretScale));
+        if (turretVariant == 1) turret.setLocalRotation(new Quaternion().fromAngleAxis(
+                com.jme3.math.FastMath.HALF_PI, Vector3f.UNIT_X));
+        turret.setMaterial(bodyMat);
+        turret.setLocalTranslation(0, 0.2f, 0);
+        turretNode.attachChild(turret);
 
-        Cylinder barrelCyl = new Cylinder(16, 16, 0.08f, 1.1f, true);
-        Geometry barrelGeo = new Geometry("Barrel", barrelCyl);
+        barrelGeo = new Geometry("Barrel");
         barrelGeo.setMaterial(darkMat);
-        barrelGeo.setLocalTranslation(0, 0.2f, -0.8f);
-        turretNode.attachChild(barrelGeo);
-
-        turretNode.setLocalTranslation(0, 0.54f, 0);
+        cannonNode.attachChild(barrelGeo);
+        cannonNode.attachChild(muzzle);
+        cannonNode.setLocalTranslation(0, 0.2f, 0);
+        turretNode.attachChild(cannonNode);
+        turretNode.setLocalTranslation(0, 0.54f * visual.height(), 0);
         tankNode.attachChild(turretNode);
+        setWeaponShape(WeaponDefinition.STANDARD);
+
+        switch (definition.chassis()) {
+            case SCOUT -> detail("Recon aerial", darkMat, 0.035f, 0.32f, 0.035f, -0.26f, 0.88f, 0.40f);
+            case TITAN -> {
+                detail("Left reactive skirt", bodyMat, 0.16f, 0.14f, 0.68f, -0.70f, 0.52f, 0.05f);
+                detail("Right reactive skirt", bodyMat, 0.16f, 0.14f, 0.68f, 0.70f, 0.52f, 0.05f);
+            }
+            case ARTILLERY -> detail("Rear stowage", bodyMat, 0.48f, 0.22f, 0.20f, 0, 0.56f, 0.64f);
+            case PHANTOM -> {
+                detail("Left energy conduit", bodyMat, 0.085f, 0.19f, 0.50f, -0.54f, 0.51f, 0.14f);
+                detail("Right energy conduit", bodyMat, 0.085f, 0.19f, 0.50f, 0.54f, 0.51f, 0.14f);
+            }
+            case ASSAULT -> { }
+        }
+        if (!visual.model().equals("procedural")) {
+            var model = assetManager.loadModel(visual.model());
+            tankNode.attachChild(model);
+        }
+    }
+
+    private void detail(String name, Material material, float w, float h, float l, float x, float y, float z) {
+        Geometry geometry = new Geometry(name, new Box(w, h, l));
+        geometry.setMaterial(material);
+        geometry.setLocalTranslation(x, y, z);
+        tankNode.attachChild(geometry);
+    }
+
+    public void applyCamouflage(GarageProfile.Paint paint) {
+        Material markings = new Material(assetManager, "Common/MatDefs/Light/Lighting.j3md");
+        markings.setBoolean("UseMaterialColors", true);
+        ColorRGBA tone = primaryColor.mult(paint == GarageProfile.Paint.ARCTIC ? 0.53f : 0.59f);
+        tone.a = 1;
+        markings.setColor("Diffuse", tone);
+        markings.setColor("Ambient", tone.mult(0.7f));
+        float w = definition.visual().width();
+        float l = definition.visual().length();
+        float y = 0.323f + 0.22f * definition.visual().height();
+        int pattern = paint.ordinal();
+        for (int i = 0; i < 3; i++) {
+            float x = ((i + pattern) % 3 - 1) * 0.22f * w;
+            float z = (i - 1) * 0.41f * l;
+            detail("Camouflage patch " + i, markings, (0.12f + (pattern % 2) * 0.08f) * w,
+                    0.006f, 0.12f * l, x, y, z);
+        }
+    }
+
+    public void setWeaponShape(WeaponDefinition next) {
+        if (weapon == next && barrelGeo.getMesh() != null) return;
+        weapon = next;
+        float width = next.mode() == WeaponDefinition.Mode.BEAM ? 0.105f : switch (next.category()) {
+            case BALLISTIC -> 0.08f;
+            case ENERGY, DISRUPTOR -> 0.10f;
+            case EXPLOSIVE -> 0.145f;
+        };
+        float length = definition.visual().barrel() * (barrelVariant == 1 ? 0.88f : barrelVariant == 2 ? 1.12f : 1f);
+        if (next.category() == WeaponDefinition.Category.EXPLOSIVE) length *= 0.95f;
+        barrelGeo.setMesh(new Cylinder(2, barrelVariant == 2 ? 7 : 12, width, length, true));
+        barrelGeo.setLocalTranslation(0, 0, -0.25f - length / 2f);
+        muzzle.setLocalTranslation(0, 0, -0.25f - length);
     }
 
     private void buildHorizontalHealthBeam() {
@@ -127,7 +221,7 @@ public class Tank3D {
         tankNode.attachChild(healthHudNode);
     }
 
-    public void update(float tpf, Spatial obstacles, Camera cam) {
+    public void update(float tpf, MapManager.ActiveMap map, Camera cam) {
         if (!alive) return;
 
         // چرخش نوار به سمت دید دوربین
@@ -135,36 +229,29 @@ public class Tank3D {
             healthHudNode.setLocalRotation(cam.getRotation());
         }
 
-        if (rotatingLeft) currentYaw += rotateSpeed * tpf;
-        if (rotatingRight) currentYaw -= rotateSpeed * tpf;
-
+        vitals.update(tpf, stats.shield());
+        refreshHealthBeam();
+        empTime = Math.max(0, empTime - tpf);
+        float control = controlMultiplier();
+        if (rotatingLeft) currentYaw += effective.steering() * control * tpf;
+        if (rotatingRight) currentYaw -= effective.steering() * control * tpf;
+        currentYaw = TurretAim.normalize(currentYaw);
         Quaternion rot = new Quaternion().fromAngleAxis(currentYaw, Vector3f.UNIT_Y);
         tankNode.setLocalRotation(rot);
 
-        Vector3f forward = rot.getRotationColumn(2).negate();
-        Vector3f moveDelta = Vector3f.ZERO;
-
-        if (movingForward) {
-            moveDelta = forward.mult(moveSpeed * tpf);
-        } else if (movingBackward) {
-            moveDelta = forward.mult(-moveSpeed * 0.6f * tpf);
-        }
+        float goal = movingForward ? effective.speed() * control : movingBackward ? -effective.reverse() * control : 0;
+        float acceleration = definition.base().acceleration() * (goal == 0 ? 2 : 1);
+        velocity += Math.clamp(goal - velocity, -acceleration * tpf, acceleration * tpf);
+        Vector3f moveDelta = velocity == 0 ? Vector3f.ZERO : rot.getRotationColumn(2).negate().multLocal(velocity * tpf);
 
         if (!moveDelta.equals(Vector3f.ZERO)) {
-            if (!checkCollision(moveDelta, obstacles)) {
-                tankNode.move(moveDelta);
-            }
+            moveOnMap(moveDelta, map);
         }
 
-        if (invincible) {
-            long elapsed = System.currentTimeMillis() - invincibleStartTime;
-            if (elapsed >= INVINCIBLE_DURATION) {
-                invincible = false;
-                tankNode.setCullHint(Spatial.CullHint.Inherit);
-            } else {
-                boolean visible = (elapsed / 100) % 2 == 0;
-                tankNode.setCullHint(visible ? Spatial.CullHint.Inherit : Spatial.CullHint.Always);
-            }
+        if (damageImmunity > 0) {
+            damageImmunity = Math.max(0, damageImmunity - tpf);
+            boolean visible = damageImmunity == 0 || (int) (damageImmunity * 10) % 2 == 0;
+            tankNode.setCullHint(visible ? Spatial.CullHint.Inherit : Spatial.CullHint.Always);
         }
     }
 
@@ -176,31 +263,60 @@ public class Tank3D {
         healthHudNode.setCullHint(visible ? Spatial.CullHint.Inherit : Spatial.CullHint.Always);
     }
 
-    public boolean takeDamage() {
-        if (!alive || invincible) return false;
+    public boolean takeDamage() { return takeDamage(1f, 0); }
 
-        health--;
-        invincible = true;
-        invincibleStartTime = System.currentTimeMillis();
+    public boolean takeDamage(float damage, float penetration) {
+        if (!alive || damageImmunity > 0) return false;
+        return apply(new DamageProfile.Hit(damage, stats.armor(), penetration));
+    }
 
-        if (health == 2) {
-            // ۱ ضربه: طول به ۲/۳ کاهش یافته و زرد می‌شود
-            healthBeamBar.setLocalScale(1f, 1f, 0.66f);
-            beamMat.setColor("Color", new ColorRGBA(1.0f, 0.85f, 0.0f, 1.0f));
-        } else if (health == 1) {
-            // ۲ ضربه: طول به ۱/۳ کاهش یافته و قرمز می‌شود
-            healthBeamBar.setLocalScale(1f, 1f, 0.33f);
-            beamMat.setColor("Color", new ColorRGBA(1.0f, 0.15f, 0.15f, 1.0f));
-        } else if (health <= 0) {
-            // ۳ ضربه: نابودی و تبدیل به لاشه تانک
+    private boolean apply(DamageProfile.Hit hit) {
+        float hullDamage = vitals.damage(hit.damage(), hit.armor(), hit.penetration());
+        if (hullDamage > 0) damageImmunity = 1.5f;
+        refreshHealthBeam();
+        if (vitals.hull() <= 0.0001f) {
             turnIntoWreck();
             return true;
         }
         return false;
     }
 
+    public boolean takeProjectile(DamageProfile profile, Vector3f direction, float distance) {
+        if (!alive || damageImmunity > 0) return false;
+        hitSequence++;
+        hitDirection.set(-direction.x, 0, -direction.z).normalizeLocal();
+        float horizontal = (float) Math.hypot(direction.x, direction.z);
+        float facing = horizontal < 0.001f ? 0 : -getForwardVector().dot(direction) / horizontal;
+        if (profile.empDuration() > 0) {
+            empSlow = Math.max(empTime > 0 ? empSlow : 0, profile.empSlow());
+            empTime = Math.max(empTime, profile.empDuration());
+        }
+        return apply(profile.direct(facing, distance, stats.armor(), definition.base().energyResistance()));
+    }
+
+    public boolean takeSplash(DamageProfile profile, float distance) {
+        if (!alive || damageImmunity > 0) return false;
+        return apply(profile.area(distance, stats.armor(), definition.base().energyResistance()));
+    }
+
+    public TankDefinition definition() { return definition; }
+    public TankStats.Effective effective() { return effective; }
+    public float controlMultiplier() { return empTime > 0 ? 1f - empSlow : 1f; }
+    public int hitSequence() { return hitSequence; }
+    public Vector3f hitDirection() { return hitDirection; }
+    public boolean empActive() { return empTime > 0; }
+
+    private void refreshHealthBeam() {
+        if (lastDisplayedHealth == vitals.hull()) return;
+        lastDisplayedHealth = vitals.hull();
+        healthBeamBar.setLocalScale(1f, 1f, Math.max(0.001f, vitals.hull() / vitals.maximum()));
+        beamMat.setColor("Color", vitals.hull() / vitals.maximum() > 0.66f ? ColorRGBA.Green
+                : vitals.hull() / vitals.maximum() > 0.33f ? ColorRGBA.Yellow : ColorRGBA.Red);
+    }
+
     private void turnIntoWreck() {
         this.alive = false;
+        tankNode.setCullHint(Spatial.CullHint.Inherit);
         healthHudNode.removeFromParent();
 
         // تغییر متریال کل تانک به آهن قراضه و سوخته
@@ -221,6 +337,28 @@ public class Tank3D {
         // کج شدن برجک و لوله تانک به عنوان لاشه
         turretNode.setLocalRotation(new Quaternion().fromAngles(0.25f, 0.45f, -0.3f));
         turretNode.setLocalTranslation(0.1f, 0.45f, 0.1f);
+    }
+
+    private void moveOnMap(Vector3f delta, MapManager.ActiveMap map) {
+        NavigationManager navigation = map.navigation();
+        if (navigation == null) {
+            if (!checkCollision(delta, map.collision())) tankNode.move(delta);
+            return;
+        }
+
+        Vector3f position = tankNode.getLocalTranslation();
+        float x = position.x + delta.x;
+        float z = position.z + delta.z;
+        if (!navigation.canMove(position.x, position.z, x, z)) {
+            if (navigation.canMove(position.x, position.z, x, position.z)) {
+                z = position.z;
+            } else if (navigation.canMove(position.x, position.z, position.x, z)) {
+                x = position.x;
+            } else {
+                return;
+            }
+        }
+        tankNode.setLocalTranslation(x, map.terrain().heightAt(x, z), z);
     }
 
     private boolean checkCollision(Vector3f moveDelta, Spatial obstacles) {
@@ -260,9 +398,37 @@ public class Tank3D {
         tankNode.setLocalRotation(rot);
     }
 
+    public void setGunAim(float worldYaw, float elevation) {
+        turretNode.setLocalRotation(new Quaternion().fromAngleAxis(
+                TurretAim.normalize(worldYaw - currentYaw), Vector3f.UNIT_Y));
+        cannonNode.setLocalRotation(new Quaternion().fromAngleAxis(elevation, Vector3f.UNIT_X));
+    }
+
     public Vector3f getMuzzlePosition() {
-        Vector3f forward = tankNode.getLocalRotation().getRotationColumn(2).negate();
-        return tankNode.getLocalTranslation().add(0, 0.54f, 0).addLocal(forward.mult(0.9f));
+        return muzzle.getWorldTranslation().clone();
+    }
+
+    public Vector3f getCannonPivot() {
+        return cannonNode.getWorldTranslation().clone();
+    }
+
+    public void setBarrelVisible(boolean visible) {
+        barrelGeo.setCullHint(visible ? Spatial.CullHint.Inherit : Spatial.CullHint.Always);
+    }
+
+    public float getHullYaw() { return currentYaw; }
+    public float getHealth() { return alive ? vitals.hull() : 0; }
+    public TankVitals vitals() { return vitals; }
+    public TankStats stats() { return stats; }
+    public void setStats(TankStats stats) {
+        this.stats = stats;
+        effective = stats.forChassis(definition.base());
+        vitals.update(0, stats.shield());
+    }
+
+    public void clearDriveInput() {
+        movingForward = movingBackward = rotatingLeft = rotatingRight = false;
+        velocity = 0;
     }
 
     public Vector3f getForwardVector() {

@@ -1,0 +1,703 @@
+{
+  "capacity": 24,
+  "pickupDistance": 3.8,
+  "lootRadarRange": 31,
+  "despawnSeconds": 0,
+  "items": [
+    {
+      "id": "standard",
+      "name": "Standard Shell Pack",
+      "description": "General-purpose ammunition with full stock cannon damage.",
+      "category": "AMMUNITION",
+      "rarity": "COMMON",
+      "maxStack": 36,
+      "icon": "STD",
+      "value": 0,
+      "round": {
+        "damage": 1,
+        "armorPiercing": 0,
+        "splash": 0
+      }
+    },
+    {
+      "id": "he",
+      "name": "High-Explosive Shell Pack",
+      "description": "Burst damages nearby tanks in open sight of the impact.",
+      "category": "AMMUNITION",
+      "rarity": "UNCOMMON",
+      "maxStack": 18,
+      "icon": "HE",
+      "value": 0,
+      "round": {
+        "damage": 0.9,
+        "armorPiercing": 0,
+        "splash": 3.8
+      }
+    },
+    {
+      "id": "ap",
+      "name": "Armor-Piercing Shell Pack",
+      "description": "Punches through most equipped armor on a direct hit.",
+      "category": "AMMUNITION",
+      "rarity": "RARE",
+      "maxStack": 18,
+      "icon": "AP",
+      "value": 0,
+      "round": {
+        "damage": 1.15,
+        "armorPiercing": 0.85,
+        "splash": 0
+      }
+    },
+    {
+      "id": "repair-small",
+      "name": "Small Repair Kit",
+      "description": "Repairs one point of hull damage.",
+      "category": "REPAIR",
+      "rarity": "COMMON",
+      "maxStack": 8,
+      "icon": "R+ ",
+      "value": 0,
+      "effect": {
+        "type": "HEAL",
+        "amount": 1,
+        "duration": 0,
+        "cooldown": 4
+      }
+    },
+    {
+      "id": "repair-large",
+      "name": "Large Repair Kit",
+      "description": "Repairs up to two points of hull damage.",
+      "category": "REPAIR",
+      "rarity": "RARE",
+      "maxStack": 5,
+      "icon": "R++",
+      "value": 0,
+      "effect": {
+        "type": "HEAL",
+        "amount": 2,
+        "duration": 0,
+        "cooldown": 7
+      }
+    },
+    {
+      "id": "repair-emergency",
+      "name": "Emergency Repair Module",
+      "description": "Restores up to two hull points over five seconds.",
+      "category": "REPAIR",
+      "rarity": "EPIC",
+      "maxStack": 3,
+      "icon": "REP",
+      "value": 0,
+      "effect": {
+        "type": "REPAIR_OVER_TIME",
+        "amount": 2,
+        "duration": 5,
+        "cooldown": 12
+      }
+    },
+    {
+      "id": "armor-plate",
+      "name": "Armor Plate",
+      "description": "Reduces incoming hull damage by 15%.",
+      "category": "ARMOR",
+      "rarity": "COMMON",
+      "maxStack": 1,
+      "icon": "ARM",
+      "value": 0,
+      "slot": "ARMOR",
+      "modifiers": {
+        "ARMOR": 0.15
+      }
+    },
+    {
+      "id": "armor-reinforced",
+      "name": "Reinforced Armor Module",
+      "description": "Reduces hull damage by 30% with a slight speed penalty.",
+      "category": "ARMOR",
+      "rarity": "EPIC",
+      "maxStack": 1,
+      "icon": "HVY",
+      "value": 0,
+      "slot": "ARMOR",
+      "modifiers": {
+        "ARMOR": 0.3,
+        "SPEED": -0.08
+      }
+    },
+    {
+      "id": "energy-shield",
+      "name": "Temporary Energy Shield",
+      "description": "Absorbs up to two damage points for eight seconds.",
+      "category": "SHIELD",
+      "rarity": "RARE",
+      "maxStack": 5,
+      "icon": "SHD",
+      "value": 0,
+      "effect": {
+        "type": "SHIELD",
+        "amount": 2,
+        "duration": 8,
+        "cooldown": 14
+      }
+    },
+    {
+      "id": "shield-module",
+      "name": "Shield Capacitor",
+      "description": "Provides a rechargeable one-point shield and increases energy capacity.",
+      "category": "SHIELD",
+      "rarity": "EPIC",
+      "maxStack": 1,
+      "icon": "CAP",
+      "value": 0,
+      "slot": "SHIELD",
+      "modifiers": {
+        "SHIELD": 1,
+        "BATTERY": 0.15
+      }
+    },
+    {
+      "id": "engine-booster",
+      "name": "Engine Booster",
+      "description": "Increases drive speed for six seconds.",
+      "category": "CONSUMABLE",
+      "rarity": "UNCOMMON",
+      "maxStack": 6,
+      "icon": "BST",
+      "value": 0,
+      "effect": {
+        "type": "BOOST",
+        "amount": 0.32,
+        "duration": 6,
+        "cooldown": 12
+      }
+    },
+    {
+      "id": "turbo",
+      "name": "Turbo Module",
+      "description": "Increases maximum drive speed.",
+      "category": "ENGINE",
+      "rarity": "RARE",
+      "maxStack": 1,
+      "icon": "ENG",
+      "value": 0,
+      "slot": "ENGINE",
+      "modifiers": {
+        "SPEED": 0.24
+      }
+    },
+    {
+      "id": "tracks",
+      "name": "Improved Tracks Module",
+      "description": "Improves steering speed and forward traction.",
+      "category": "ENGINE",
+      "rarity": "UNCOMMON",
+      "maxStack": 1,
+      "icon": "TRK",
+      "value": 0,
+      "slot": "TRACKS",
+      "modifiers": {
+        "STEERING": 0.18,
+        "SPEED": 0.08
+      }
+    },
+    {
+      "id": "loader",
+      "name": "Improved Loader",
+      "description": "Reduces cannon reload time and improves cooling on heat-based weapons.",
+      "category": "WEAPON",
+      "rarity": "UNCOMMON",
+      "maxStack": 1,
+      "icon": "LDR",
+      "value": 0,
+      "slot": "LOADER",
+      "modifiers": {
+        "RELOAD": -0.22,
+        "COOLING": 0.1
+      }
+    },
+    {
+      "id": "cannon",
+      "name": "Cannon Damage Module",
+      "description": "Increases damage with all ammunition types.",
+      "category": "WEAPON",
+      "rarity": "EPIC",
+      "maxStack": 1,
+      "icon": "DMG",
+      "value": 0,
+      "slot": "CANNON",
+      "modifiers": {
+        "DAMAGE": 0.26
+      }
+    },
+    {
+      "id": "servo",
+      "name": "Turret Servo Module",
+      "description": "Increases turret traverse and elevation speed.",
+      "category": "WEAPON",
+      "rarity": "RARE",
+      "maxStack": 1,
+      "icon": "SRV",
+      "value": 0,
+      "slot": "TURRET",
+      "modifiers": {
+        "TRAVERSE": 0.32
+      }
+    },
+    {
+      "id": "extended-radar",
+      "name": "Extended Radar Module",
+      "description": "Extends hostile and loot detection ranges.",
+      "category": "RADAR",
+      "rarity": "UNCOMMON",
+      "maxStack": 1,
+      "icon": "RDR",
+      "value": 0,
+      "slot": "RADAR",
+      "modifiers": {
+        "RADAR": 0.3
+      }
+    },
+    {
+      "id": "advanced-scanner",
+      "name": "Advanced Scanner Module",
+      "description": "Greatly extends hostile and loot detection ranges.",
+      "category": "RADAR",
+      "rarity": "LEGENDARY",
+      "maxStack": 1,
+      "icon": "SCN",
+      "value": 0,
+      "slot": "RADAR",
+      "modifiers": {
+        "RADAR": 0.65
+      }
+    },
+    {
+      "id": "coolant",
+      "name": "Loader Coolant",
+      "description": "Shortens cannon reloads for seven seconds.",
+      "category": "CONSUMABLE",
+      "rarity": "UNCOMMON",
+      "maxStack": 5,
+      "icon": "CLT",
+      "value": 0,
+      "effect": {
+        "type": "RELOAD",
+        "amount": 0.28,
+        "duration": 7,
+        "cooldown": 13
+      }
+    },
+    {
+      "id": "radar-pulse",
+      "name": "Radar Pulse",
+      "description": "Extends radar detection for ten seconds.",
+      "category": "CONSUMABLE",
+      "rarity": "UNCOMMON",
+      "maxStack": 5,
+      "icon": "PLS",
+      "value": 0,
+      "effect": {
+        "type": "SCAN",
+        "amount": 0.48,
+        "duration": 10,
+        "cooldown": 16
+      }
+    },
+    {
+      "id": "scrap",
+      "name": "Scrap Metal",
+      "description": "Salvage material reserved for future upgrades and crafting.",
+      "category": "MATERIAL",
+      "rarity": "COMMON",
+      "maxStack": 30,
+      "icon": "SCR",
+      "value": 2
+    },
+    {
+      "id": "electronics",
+      "name": "Electronic Components",
+      "description": "Salvage material reserved for future upgrades and crafting.",
+      "category": "MATERIAL",
+      "rarity": "UNCOMMON",
+      "maxStack": 30,
+      "icon": "PCB",
+      "value": 5
+    },
+    {
+      "id": "cells",
+      "name": "Energy Cells",
+      "description": "Salvage material reserved for future upgrades and crafting.",
+      "category": "MATERIAL",
+      "rarity": "RARE",
+      "maxStack": 30,
+      "icon": "CEL",
+      "value": 8
+    }
+  ],
+  "colors": {
+    "COMMON": "#D6E0E2",
+    "UNCOMMON": "#75DB9C",
+    "RARE": "#72BCFF",
+    "EPIC": "#CFA0FF",
+    "LEGENDARY": "#FFCA6B"
+  },
+  "starting": {
+    "standard": 18,
+    "he": 4,
+    "ap": 4,
+    "repair-small": 3,
+    "energy-shield": 2,
+    "engine-booster": 2,
+    "armor-plate": 1,
+    "loader": 1
+  },
+  "hotbar": [
+    "repair-small",
+    "energy-shield",
+    "standard",
+    "he",
+    "ap"
+  ],
+  "loot": {
+    "wreck": [
+      {
+        "id": "scrap",
+        "weight": 15,
+        "min": 2,
+        "max": 6
+      },
+      {
+        "id": "repair-small",
+        "weight": 11,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "he",
+        "weight": 10,
+        "min": 3,
+        "max": 6
+      },
+      {
+        "id": "standard",
+        "weight": 12,
+        "min": 5,
+        "max": 10
+      },
+      {
+        "id": "electronics",
+        "weight": 9,
+        "min": 1,
+        "max": 4
+      },
+      {
+        "id": "cells",
+        "weight": 8,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "tracks",
+        "weight": 5,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "cannon",
+        "weight": 4,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "servo",
+        "weight": 5,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "armor-reinforced",
+        "weight": 4,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "advanced-scanner",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "turbo",
+        "weight": 4,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "field": [
+      {
+        "id": "standard",
+        "weight": 16,
+        "min": 4,
+        "max": 8
+      },
+      {
+        "id": "repair-small",
+        "weight": 16,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "scrap",
+        "weight": 8,
+        "min": 3,
+        "max": 6
+      },
+      {
+        "id": "extended-radar",
+        "weight": 6,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "coolant",
+        "weight": 6,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "radar-pulse",
+        "weight": 6,
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "crate": [
+      {
+        "id": "repair-large",
+        "weight": 12,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "energy-shield",
+        "weight": 12,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "ap",
+        "weight": 12,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "id": "engine-booster",
+        "weight": 8,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "repair-emergency",
+        "weight": 4,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "shield-module",
+        "weight": 3,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "recon": [
+      {
+        "id": "engine-booster",
+        "weight": 8,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "extended-radar",
+        "weight": 4,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "electronics",
+        "weight": 7,
+        "min": 2,
+        "max": 4
+      }
+    ],
+    "armor-loot": [
+      {
+        "id": "armor-plate",
+        "weight": 8,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "repair-small",
+        "weight": 9,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "armor-reinforced",
+        "weight": 3,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "ordnance": [
+      {
+        "id": "he",
+        "weight": 8,
+        "min": 3,
+        "max": 6
+      },
+      {
+        "id": "ap",
+        "weight": 8,
+        "min": 3,
+        "max": 6
+      },
+      {
+        "id": "loader",
+        "weight": 4,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "support-loot": [
+      {
+        "id": "repair-small",
+        "weight": 9,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "energy-shield",
+        "weight": 8,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "repair-large",
+        "weight": 4,
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "elite-wreck": [
+      {
+        "id": "servo",
+        "weight": 6,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "shield-module",
+        "weight": 3,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "cannon",
+        "weight": 4,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "cells",
+        "weight": 8,
+        "min": 4,
+        "max": 8
+      }
+    ],
+    "iron-reward": [
+      {
+        "id": "armor-reinforced",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "frost-reward": [
+      {
+        "id": "shield-module",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "cyber-reward": [
+      {
+        "id": "advanced-scanner",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "survival-reward": [
+      {
+        "id": "repair-large",
+        "weight": 1,
+        "min": 2,
+        "max": 2
+      }
+    ]
+  },
+  "limits": {
+    "ARMOR": {
+      "minimum": 0,
+      "maximum": 0.55
+    },
+    "SPEED": {
+      "minimum": 0.65,
+      "maximum": 1.65
+    },
+    "STEERING": {
+      "minimum": 0.7,
+      "maximum": 1.4
+    },
+    "DAMAGE": {
+      "minimum": 0.7,
+      "maximum": 1.65
+    },
+    "RELOAD": {
+      "minimum": 0.45,
+      "maximum": 1.5
+    },
+    "TRAVERSE": {
+      "minimum": 0.65,
+      "maximum": 1.6
+    },
+    "RADAR": {
+      "minimum": 0.75,
+      "maximum": 2
+    },
+    "SHIELD": {
+      "minimum": 0,
+      "maximum": 2
+    },
+    "HEAT_CAPACITY": {
+      "minimum": 0.8,
+      "maximum": 1.8
+    },
+    "COOLING": {
+      "minimum": 0.7,
+      "maximum": 1.8
+    },
+    "BATTERY": {
+      "minimum": 0.75,
+      "maximum": 1.8
+    },
+    "REGEN": {
+      "minimum": 0.7,
+      "maximum": 1.7
+    }
+  }
+}

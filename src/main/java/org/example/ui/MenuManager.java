@@ -12,10 +12,14 @@ import com.jme3.scene.Node;
 import com.jme3.scene.shape.Quad;
 import com.jme3.system.AppSettings;
 import org.example.audio.SoundManager;
+import org.example.ai.EnemyRegistry;
+import org.example.game.EncounterRun;
+import java.util.function.Supplier;
+import java.util.function.Consumer;
+import org.example.map.MapDefinition;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
 public class MenuManager {
 
@@ -23,11 +27,24 @@ public class MenuManager {
     private final Node guiNode;
     private final AppSettings settings;
     private final SoundManager soundManager;
-    private final Consumer<Integer> onStartBattle;
+    private static final int MAPS_PER_PAGE = 6;
+    private final List<MapDefinition> maps;
+    @FunctionalInterface
+    public interface StartEncounter { void start(MapDefinition map, int count, EncounterRun.Selection selection); }
+
+    private final StartEncounter onStartBattle;
+    private final EnemyRegistry encounters;
+    private final Supplier<String> difficulty;
+    private final Consumer<String> changeDifficulty;
+    private EncounterRun.Mode mode = EncounterRun.Mode.BATTLE;
+    private final Runnable onExit;
+    private final Runnable onGarage;
+    private Runnable backAction;
+    private int mapPage;
 
     private Node menuGuiNode;
     private final List<ClickableButton> menuButtons = new ArrayList<>();
-    private BitmapFont defaultFont;
+    private final BitmapFont defaultFont;
 
     private record ClickableButton(float x, float y, float width, float height, Runnable onClick) {
         public boolean contains(float px, float py) {
@@ -35,17 +52,27 @@ public class MenuManager {
         }
     }
 
-    public MenuManager(AssetManager assetManager, Node guiNode, AppSettings settings, SoundManager soundManager, Consumer<Integer> onStartBattle) {
+    public MenuManager(AssetManager assetManager, Node guiNode, AppSettings settings, SoundManager soundManager,
+                       List<MapDefinition> maps, StartEncounter onStartBattle, Runnable onExit, Runnable onGarage,
+                       EnemyRegistry encounters, Supplier<String> difficulty, Consumer<String> changeDifficulty) {
         this.assetManager = assetManager;
         this.guiNode = guiNode;
         this.settings = settings;
         this.soundManager = soundManager;
+        this.maps = List.copyOf(maps);
         this.onStartBattle = onStartBattle;
+        this.encounters = encounters;
+        this.difficulty = difficulty;
+        this.changeDifficulty = changeDifficulty;
+        this.onExit = onExit;
+        this.onGarage = onGarage;
         this.defaultFont = assetManager.loadFont("Interface/Fonts/Default.fnt");
     }
 
     public void showMainMenu() {
         clearMenu();
+        backAction = onExit;
+        mode = EncounterRun.Mode.BATTLE;
 
         float screenW = settings.getWidth();
         float screenH = settings.getHeight();
@@ -80,12 +107,30 @@ public class MenuManager {
                 54f,
                 "START BATTLE",
                 new ColorRGBA(0.0f, 0.9f, 1.0f, 1.0f),
-                this::showPlayerSelectMenu
+                this::showMapSelectMenu
         );
 
+        createCyberButton(cardX + (cardW - 320) / 2f, cardY + 110f, 320f, 48f,
+                "TANK GARAGE", new ColorRGBA(0.39f, 0.73f, 0.78f, 1f), onGarage);
+
+        createCyberButton(cardX + 120f, cardY + 245f, 154f, 35f, "SURVIVAL",
+                new ColorRGBA(0.45f, 0.87f, 0.68f, 1), () -> {
+                    mode = EncounterRun.Mode.SURVIVAL;
+                    showMapSelectMenu();
+                });
+        createCyberButton(cardX + 286f, cardY + 245f, 154f, 35f, "BOSS CHALLENGE",
+                new ColorRGBA(0.98f, 0.62f, 0.42f, 1), this::showBossMenu);
+        createCyberButton(cardX + 175f, cardY + 20f, 210f, 35f,
+                "DIFFICULTY  " + encounters.difficulty(difficulty.get()).label(),
+                new ColorRGBA(0.42f, 0.65f, 0.78f, 1), () -> {
+                    var choices = encounters.difficulties();
+                    int index = choices.indexOf(encounters.difficulty(difficulty.get()));
+                    changeDifficulty.accept(choices.get((index + 1) % choices.size()).id());
+                    showMainMenu();
+                });
         BitmapText guide = new BitmapText(defaultFont, false);
         guide.setSize(defaultFont.getCharSet().getRenderedSize() * 1.05f);
-        guide.setText("Controls: W/S - Speed | A/D - Steer | SPACE / Click - Fire | M - Mute");
+        guide.setText("Controls: W/S - Speed | A/D - Steer | SPACE / Click - Fire | N - Mute");
         guide.setColor(new ColorRGBA(0.45f, 0.6f, 0.75f, 1.0f));
         guide.setLocalTranslation(cardX + 25, cardY + 70, 2);
         menuGuiNode.attachChild(guide);
@@ -93,8 +138,76 @@ public class MenuManager {
         guiNode.attachChild(menuGuiNode);
     }
 
-    public void showPlayerSelectMenu() {
+    public void showBattlefieldSelection() {
+        mode = EncounterRun.Mode.BATTLE;
+        showMapSelectMenu();
+    }
+
+    private void showBossMenu() {
         clearMenu();
+        backAction = this::showMainMenu;
+        float x = (settings.getWidth() - 600) / 2f;
+        float y = (settings.getHeight() - 400) / 2f;
+        ColorRGBA accent = new ColorRGBA(0.98f, 0.62f, 0.42f, 1);
+        addBackgroundOverlay(settings.getWidth(), settings.getHeight());
+        createGlassCard(x, y, 600, 400, accent);
+        addCenteredLabel("BOSS CHALLENGES", x + 300, y + 358, 2.2f, accent);
+        int row = 0;
+        for (var boss : encounters.bosses()) {
+            MapDefinition map = maps.stream().filter(arena -> arena.id().equals(boss.arena())).findFirst().orElseThrow();
+            createCyberButton(x + 90, y + 243 - row++ * 60, 420, 44, boss.label() + "  /  " + map.name(), accent,
+                    () -> {
+                        onStartBattle.start(map, 2, new EncounterRun.Selection(EncounterRun.Mode.BOSS, difficulty.get(), boss.id()));
+                        clearMenu();
+                    });
+        }
+        createCyberButton(x + 222, y + 32, 156, 40, "< BACK", accent, backAction);
+        guiNode.attachChild(menuGuiNode);
+    }
+
+    public void showMapSelectMenu() {
+        clearMenu();
+        backAction = this::showMainMenu;
+        float screenW = settings.getWidth();
+        float screenH = settings.getHeight();
+        float x = (screenW - 640) / 2f;
+        float y = (screenH - 420) / 2f;
+        ColorRGBA accent = new ColorRGBA(0.24f, 0.82f, 0.98f, 1f);
+        addBackgroundOverlay(screenW, screenH);
+        createGlassCard(x, y, 640, 420, accent);
+        addCenteredLabel(mode == EncounterRun.Mode.SURVIVAL ? "SURVIVAL  /  SELECT ARENA" : "SELECT BATTLEFIELD", x + 320, y + 370, 2.2f, accent);
+
+        int start = mapPage * MAPS_PER_PAGE;
+        int end = Math.min(start + MAPS_PER_PAGE, maps.size());
+        for (int i = start; i < end; i++) {
+            int offset = i - start;
+            MapDefinition map = maps.get(i);
+            createCyberButton(x + 35 + (offset % 2) * 295, y + 270 - (offset / 2) * 62,
+                    275, 48, map.name(), accent, () -> {
+                        if (mode == EncounterRun.Mode.SURVIVAL) launchGame(map, 2);
+                        else showPlayerSelectMenu(map);
+                    });
+        }
+
+        if (mapPage > 0) {
+            createCyberButton(x + 35, y + 35, 155, 44, "< PREVIOUS", accent, () -> {
+                mapPage--;
+                showMapSelectMenu();
+            });
+        }
+        if (end < maps.size()) {
+            createCyberButton(x + 450, y + 35, 155, 44, "NEXT >", accent, () -> {
+                mapPage++;
+                showMapSelectMenu();
+            });
+        }
+        createCyberButton(x + 242, y + 35, 156, 44, "< BACK", accent, backAction);
+        guiNode.attachChild(menuGuiNode);
+    }
+
+    private void showPlayerSelectMenu(MapDefinition map) {
+        clearMenu();
+        backAction = this::showMapSelectMenu;
 
         float screenW = settings.getWidth();
         float screenH = settings.getHeight();
@@ -117,25 +230,37 @@ public class MenuManager {
 
         BitmapText sub = new BitmapText(defaultFont, false);
         sub.setSize(defaultFont.getCharSet().getRenderedSize() * 1.1f);
-        sub.setText("Choose combatants to spawn in arena bases:");
+        sub.setText(map.name());
         sub.setColor(new ColorRGBA(0.7f, 0.8f, 0.9f, 1.0f));
-        sub.setLocalTranslation(cardX + 120, cardY + cardH - 100, 2);
+        sub.setLocalTranslation(cardX + (cardW - sub.getLineWidth()) / 2f, cardY + cardH - 105, 2);
         menuGuiNode.attachChild(sub);
+        addCenteredLabel(map.description(), cardX + cardW / 2, cardY + cardH - 140, 0.9f, sub.getColor());
 
-        createCyberButton(cardX + 60, cardY + 190, 140, 52, "2 TANKS", new ColorRGBA(0.2f, 0.8f, 1.0f, 1f), () -> launchGame(2));
-        createCyberButton(cardX + 230, cardY + 190, 140, 52, "3 TANKS", new ColorRGBA(1.0f, 0.75f, 0.2f, 1f), () -> launchGame(3));
-        createCyberButton(cardX + 400, cardY + 190, 140, 52, "4 TANKS", new ColorRGBA(1.0f, 0.25f, 0.4f, 1f), () -> launchGame(4));
+        createCyberButton(cardX + 60, cardY + 190, 140, 52, "2 TANKS", new ColorRGBA(0.2f, 0.8f, 1.0f, 1f), () -> launchGame(map, 2));
+        createCyberButton(cardX + 230, cardY + 190, 140, 52, "3 TANKS", new ColorRGBA(1.0f, 0.75f, 0.2f, 1f), () -> launchGame(map, 3));
+        createCyberButton(cardX + 400, cardY + 190, 140, 52, "4 TANKS", new ColorRGBA(1.0f, 0.25f, 0.4f, 1f), () -> launchGame(map, 4));
 
-        createCyberButton(cardX + (cardW - 180) / 2f, cardY + 70, 180, 44, "<- BACK", new ColorRGBA(0.5f, 0.6f, 0.7f, 1f), this::showMainMenu);
+        createCyberButton(cardX + (cardW - 180) / 2f, cardY + 70, 180, 44, "<- BACK", new ColorRGBA(0.5f, 0.6f, 0.7f, 1f), backAction);
 
         guiNode.attachChild(menuGuiNode);
     }
 
-    private void launchGame(int count) {
+    private void launchGame(MapDefinition map, int count) {
+        onStartBattle.start(map, count, new EncounterRun.Selection(mode, difficulty.get(), ""));
         clearMenu();
-        if (onStartBattle != null) {
-            onStartBattle.accept(count);
-        }
+    }
+
+    public void back() {
+        backAction.run();
+    }
+
+    private void addCenteredLabel(String label, float x, float y, float scale, ColorRGBA color) {
+        BitmapText text = new BitmapText(defaultFont, false);
+        text.setSize(defaultFont.getCharSet().getRenderedSize() * scale);
+        text.setText(label);
+        text.setColor(color);
+        text.setLocalTranslation(x - text.getLineWidth() / 2f, y, 3);
+        menuGuiNode.attachChild(text);
     }
 
     public boolean handleClick(Vector2f clickPos) {

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "cyber-castle",
+  "name": "Cyber Castle",
+  "description": "The original enclosed arena and its four corner bases.",
+  "environment": {"sky": [0.12, 0.14, 0.18], "sunlight": [1.2, 1.2, 1.25], "ambient": [0.45, 0.45, 0.55], "fogDistance": 0},
+  "spawns": [
+    {"role": "player", "x": -27, "z": -27, "yaw": 180},
+    {"role": "enemy", "x": 21, "z": 21, "yaw": 0},
+    {"role": "enemy", "x": 21, "z": -27, "yaw": -90},
+    {"role": "enemy", "x": -27, "z": 21, "yaw": 90}
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "forest-valley",
+  "name": "Forest Valley",
+  "description": "Follow narrow tracks between pine stands and low ridges.",
+  "environment": {"sky": [0.53, 0.66, 0.59], "sunlight": [0.93, 1.02, 0.87], "ambient": [0.41, 0.48, 0.42], "fogDistance": 85},
+  "spawns": [
+    {"role": "player", "x": 0, "z": 40, "yaw": 0},
+    {"role": "enemy", "x": 0, "z": -40, "yaw": 180},
+    {"role": "enemy", "x": -40, "z": 0, "yaw": -90},
+    {"role": "enemy", "x": 40, "z": 0, "yaw": 90}
+  ],
+  "size": 96,
+  "terrain": {"color": [0.35, 0.49, 0.25], "heightmap": [[3, 1, -1, 1, 3], [4, 2, -2, 0.5, 4], [3, 1, -2, 1, 3], [4, 2, -1, 1.5, 4], [4, 1, -1, 2, 4]]},
+  "props": [
+    {"kind": "tree", "x": -35, "z": -37, "width": 1.1, "depth": 1.1, "height": 3.8, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -30, "z": -28, "width": 1.1, "depth": 1.1, "height": 4.5, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -20, "z": -31, "width": 1.1, "depth": 1.1, "height": 5.199999999999999, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -12, "z": -38, "width": 1.1, "depth": 1.1, "height": 5.8999999999999995, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 10, "z": -37, "width": 1.1, "depth": 1.1, "height": 3.8, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 18, "z": -30, "width": 1.1, "depth": 1.1, "height": 4.5, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 26, "z": -36, "width": 1.1, "depth": 1.1, "height": 5.199999999999999, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 35, "z": -25, "width": 1.1, "depth": 1.1, "height": 5.8999999999999995, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -31, "z": -14, "width": 1.1, "depth": 1.1, "height": 3.8, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -21, "z": -10, "width": 1.1, "depth": 1.1, "height": 4.5, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -11, "z": -17, "width": 1.1, "depth": 1.1, "height": 5.199999999999999, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 12, "z": -12, "width": 1.1, "depth": 1.1, "height": 5.8999999999999995, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 22, "z": -17, "width": 1.1, "depth": 1.1, "height": 3.8, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 33, "z": -13, "width": 1.1, "depth": 1.1, "height": 4.5, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -33, "z": 12, "width": 1.1, "depth": 1.1, "height": 5.199999999999999, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -22, "z": 15, "width": 1.1, "depth": 1.1, "height": 5.8999999999999995, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -12, "z": 10, "width": 1.1, "depth": 1.1, "height": 3.8, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 10, "z": 12, "width": 1.1, "depth": 1.1, "height": 4.5, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 21, "z": 10, "width": 1.1, "depth": 1.1, "height": 5.199999999999999, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 32, "z": 13, "width": 1.1, "depth": 1.1, "height": 5.8999999999999995, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -34, "z": 29, "width": 1.1, "depth": 1.1, "height": 3.8, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -25, "z": 29, "width": 1.1, "depth": 1.1, "height": 4.5, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": -16, "z": 36, "width": 1.1, "depth": 1.1, "height": 5.199999999999999, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 12, "z": 34, "width": 1.1, "depth": 1.1, "height": 5.8999999999999995, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 24, "z": 28, "width": 1.1, "depth": 1.1, "height": 3.8, "color": [0.18, 0.36, 0.19]},
+    {"kind": "tree", "x": 34, "z": 31, "width": 1.1, "depth": 1.1, "height": 4.5, "color": [0.18, 0.36, 0.19]},
+    {"kind": "rock", "x": -16, "z": -22, "width": 5, "depth": 5, "height": 2, "color": [0.32, 0.36, 0.27]},
+    {"kind": "rock", "x": 28, "z": 21, "width": 6, "depth": 4, "height": 2.5, "color": [0.32, 0.36, 0.27]},
+    {"kind": "bunker", "x": 19, "z": -23, "width": 6, "depth": 5, "height": 2, "color": [0.38, 0.41, 0.3]}
+  ],
+  "roads": [
+    {"x": 0, "z": 0, "width": 7, "depth": 94},
+    {"x": 0, "z": 0, "width": 94, "depth": 5}
+  ],
+  "markers": [
+    {"kind": "landmark", "name": "Valley Crossing", "x": 0, "z": 0},
+    {"kind": "loot", "name": "Timber Trail", "x": 0, "z": 23}
+  ]
+}

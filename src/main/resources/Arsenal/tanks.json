@@ -1,0 +1,292 @@
+{
+  "tanks": [
+    {
+      "id": "scout",
+      "name": "Scout",
+      "description": "Fast recon chassis with extended radar and light plating.",
+      "class": "SCOUT",
+      "base": {
+        "hull": 2.6,
+        "armor": 0.02,
+        "speed": 10.4,
+        "reverse": 6.1,
+        "acceleration": 38,
+        "steering": 3.0,
+        "traverse": 385,
+        "minPitch": -20,
+        "maxPitch": 32,
+        "damage": 0.92,
+        "reload": 0.3,
+        "radar": 57,
+        "battery": 90,
+        "regen": 22,
+        "energyResistance": 0.03
+      },
+      "equipment": [
+        "ARMOR",
+        "ENGINE",
+        "TRACKS",
+        "LOADER",
+        "TURRET",
+        "RADAR",
+        "SHIELD"
+      ],
+      "weapons": [
+        "BALLISTIC",
+        "ENERGY",
+        "DISRUPTOR"
+      ],
+      "ability": {
+        "id": "turbo-boost",
+        "name": "Turbo Boost",
+        "description": "Surge forward with six seconds of extra drive speed.",
+        "type": "BOOST",
+        "amount": 0.38,
+        "duration": 6,
+        "cooldown": 12
+      },
+      "visual": {
+        "model": "procedural",
+        "width": 0.83,
+        "length": 0.84,
+        "height": 0.83,
+        "turret": 0.78,
+        "barrel": 0.9
+      }
+    },
+    {
+      "id": "assault",
+      "name": "Assault",
+      "description": "The original all-purpose chassis. Fits every equipment slot.",
+      "class": "ASSAULT",
+      "base": {
+        "hull": 3,
+        "armor": 0,
+        "speed": 8,
+        "reverse": 4.8,
+        "acceleration": 90,
+        "steering": 2.4,
+        "traverse": 310,
+        "minPitch": -17,
+        "maxPitch": 35,
+        "damage": 1,
+        "reload": 0.35,
+        "radar": 42,
+        "battery": 100,
+        "regen": 19,
+        "energyResistance": 0
+      },
+      "equipment": [
+        "ARMOR",
+        "ENGINE",
+        "TRACKS",
+        "CANNON",
+        "LOADER",
+        "TURRET",
+        "RADAR",
+        "SHIELD"
+      ],
+      "weapons": [
+        "BALLISTIC",
+        "ENERGY",
+        "EXPLOSIVE",
+        "DISRUPTOR"
+      ],
+      "ability": {
+        "id": "rapid-reload",
+        "name": "Rapid Reload",
+        "description": "Shortens cannon cycling for six seconds.",
+        "type": "RELOAD",
+        "amount": 0.34,
+        "duration": 6,
+        "cooldown": 12
+      },
+      "visual": {
+        "model": "procedural",
+        "width": 1,
+        "length": 1,
+        "height": 1,
+        "turret": 1,
+        "barrel": 1.1
+      }
+    },
+    {
+      "id": "titan",
+      "name": "Titan",
+      "description": "Heavy armor and hard hits with a slower traverse.",
+      "class": "TITAN",
+      "base": {
+        "hull": 4.5,
+        "armor": 0.2,
+        "speed": 6.3,
+        "reverse": 3.3,
+        "acceleration": 22,
+        "steering": 1.75,
+        "traverse": 195,
+        "minPitch": -12,
+        "maxPitch": 32,
+        "damage": 1.2,
+        "reload": 0.46,
+        "radar": 38,
+        "battery": 110,
+        "regen": 15,
+        "energyResistance": 0.1
+      },
+      "equipment": [
+        "ARMOR",
+        "ENGINE",
+        "TRACKS",
+        "CANNON",
+        "LOADER",
+        "TURRET",
+        "RADAR",
+        "SHIELD"
+      ],
+      "weapons": [
+        "BALLISTIC",
+        "ENERGY",
+        "EXPLOSIVE",
+        "DISRUPTOR"
+      ],
+      "ability": {
+        "id": "defensive-shield",
+        "name": "Defensive Shield",
+        "description": "Raises a three-point shield for seven seconds.",
+        "type": "SHIELD",
+        "amount": 3,
+        "duration": 7,
+        "cooldown": 15
+      },
+      "visual": {
+        "model": "procedural",
+        "width": 1,
+        "length": 1.05,
+        "height": 1.24,
+        "turret": 1.28,
+        "barrel": 1.3
+      }
+    },
+    {
+      "id": "artillery",
+      "name": "Artillery",
+      "description": "Long cannon and high firing arc. Primary armament favors range.",
+      "class": "ARTILLERY",
+      "base": {
+        "hull": 3,
+        "armor": 0.05,
+        "speed": 7,
+        "reverse": 4.2,
+        "acceleration": 28,
+        "steering": 2.05,
+        "traverse": 240,
+        "minPitch": -12,
+        "maxPitch": 55,
+        "damage": 1.21,
+        "reload": 0.51,
+        "radar": 49,
+        "battery": 100,
+        "regen": 16,
+        "energyResistance": 0
+      },
+      "equipment": [
+        "ARMOR",
+        "ENGINE",
+        "CANNON",
+        "LOADER",
+        "TURRET",
+        "RADAR",
+        "SHIELD"
+      ],
+      "weapons": [
+        "BALLISTIC",
+        "EXPLOSIVE",
+        "DISRUPTOR"
+      ],
+      "ability": {
+        "id": "explosive-overdrive",
+        "name": "Explosive Overdrive",
+        "description": "Adds explosive force and a small burst radius.",
+        "type": "EXPLOSIVE",
+        "amount": 0.48,
+        "duration": 7,
+        "cooldown": 15
+      },
+      "visual": {
+        "model": "procedural",
+        "width": 0.93,
+        "length": 1.04,
+        "height": 0.89,
+        "turret": 0.92,
+        "barrel": 1.58
+      }
+    },
+    {
+      "id": "phantom",
+      "name": "Phantom",
+      "description": "Mobile energy platform with deep reserves and enhanced sensors.",
+      "class": "PHANTOM",
+      "base": {
+        "hull": 3.2,
+        "armor": 0.09,
+        "speed": 9.5,
+        "reverse": 5.5,
+        "acceleration": 36,
+        "steering": 2.7,
+        "traverse": 350,
+        "minPitch": -21,
+        "maxPitch": 38,
+        "damage": 1,
+        "reload": 0.34,
+        "radar": 56,
+        "battery": 145,
+        "regen": 30,
+        "energyResistance": 0.25
+      },
+      "equipment": [
+        "ARMOR",
+        "ENGINE",
+        "TRACKS",
+        "CANNON",
+        "LOADER",
+        "TURRET",
+        "RADAR",
+        "SHIELD"
+      ],
+      "weapons": [
+        "BALLISTIC",
+        "ENERGY",
+        "EXPLOSIVE",
+        "DISRUPTOR"
+      ],
+      "ability": {
+        "id": "energy-overdrive",
+        "name": "Energy Overdrive",
+        "description": "Improves energy damage and battery regeneration.",
+        "type": "ENERGY",
+        "amount": 0.39,
+        "duration": 7,
+        "cooldown": 15
+      },
+      "visual": {
+        "model": "procedural",
+        "width": 0.88,
+        "length": 0.96,
+        "height": 0.77,
+        "turret": 0.88,
+        "barrel": 1.03
+      }
+    }
+  ],
+  "upgradePreview": {
+    "hull": 0.6,
+    "armor": 0.04,
+    "damage": 0.12,
+    "reload": -0.08,
+    "speed": 0.1,
+    "traverse": 0.12,
+    "radar": 0.15,
+    "heat": 15,
+    "cooling": 8,
+    "battery": 20
+  }
+}
