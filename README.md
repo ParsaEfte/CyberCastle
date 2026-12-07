@@ -9,23 +9,25 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/release-badges.svg" alt="Java 21 · jMonkeyEngine 3.7 · Maven · 64 JUnit tests passing · macOS verified · Windows and Linux packages built">
+  <img src="docs/assets/release-badges.svg" alt="Java 21 · jMonkeyEngine 3.7 · Maven · 66 JUnit tests passing · macOS verified · Windows and Linux packages built">
 </p>
 
-<p align="center"><strong>Version 1.0.0 · Phase 6</strong></p>
+<p align="center"><a href="https://github.com/ParsaEfte/CyberCastle/releases/tag/v1.0.0"><strong>Official release · v1.0.0</strong></a></p>
 
 ## Download
 
-The v1.0.0 downloads will appear on the [official Releases page](https://github.com/ParsaEfte/CyberCastle/releases) after verification. The planned packages include Java 21 and require an OpenGL 3.2-capable graphics driver.
+Every v1.0.0 package includes Java 21. Choose the package that matches your computer and use an OpenGL 3.2-capable graphics driver.
 
-| Platform | How to install |
-| --- | --- |
-| Windows x64 | Run the EXE installer and launch from the Start Menu. |
-| macOS Apple Silicon | Open the ARM64 DMG and drag Cyber Castle into Applications. |
-| macOS Intel | Open the x64 DMG and drag Cyber Castle into Applications. |
-| Linux x64 | Install the DEB or run the portable AppImage. A self-contained tar.gz is the AppImage fallback. |
+| Platform | Download | How to install |
+| --- | --- | --- |
+| Windows x64 | [EXE installer](https://github.com/ParsaEfte/CyberCastle/releases/download/v1.0.0/CyberCastle-1.0.0-Windows-x64.exe) | Run the installer and open Cyber Castle from the Start Menu. |
+| macOS Apple Silicon | [ARM64 DMG](https://github.com/ParsaEfte/CyberCastle/releases/download/v1.0.0/CyberCastle-1.0.0-macOS-arm64.dmg) | Open the DMG and drag Cyber Castle into Applications. |
+| macOS Intel | [x64 DMG](https://github.com/ParsaEfte/CyberCastle/releases/download/v1.0.0/CyberCastle-1.0.0-macOS-x64.dmg) | Open the DMG and drag Cyber Castle into Applications. |
+| Linux x64 | [AppImage](https://github.com/ParsaEfte/CyberCastle/releases/download/v1.0.0/CyberCastle-1.0.0-Linux-x64.AppImage) · [DEB](https://github.com/ParsaEfte/CyberCastle/releases/download/v1.0.0/CyberCastle-1.0.0-Linux-x64.deb) | Make the AppImage executable or open the DEB with your package manager. |
 
-[Installation and system requirements](docs/INSTALL.md) · [v1.0.0 release notes](docs/RELEASE_NOTES.md)
+The macOS DMGs are unnotarized. See the installation guide for Gatekeeper, Windows SmartScreen, and Linux FUSE guidance.
+
+[Official release and notes](https://github.com/ParsaEfte/CyberCastle/releases/tag/v1.0.0) · [Installation and system requirements](docs/INSTALL.md) · [SHA-256 checksums](https://github.com/ParsaEfte/CyberCastle/releases/download/v1.0.0/SHA256SUMS.txt)
 
 ## About the game
 

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="828" height="28" viewBox="0 0 828 28" role="img" aria-labelledby="badge-title">
-  <title id="badge-title">Java 21, jMonkeyEngine 3.7, Maven, 64 passing tests, macOS verified, Windows and Linux packaged</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="967" height="28" viewBox="0 0 967 28" role="img" aria-labelledby="badge-title">
+  <title id="badge-title">Official release v1.0.0, Java 21, jMonkeyEngine 3.7, Maven, 66 passing tests, macOS verified, Windows and Linux packaged</title>
   <g font-family="sans-serif" font-size="12" font-weight="600">
     <g transform="translate(0)">
   <rect width="86" height="28" rx="4" fill="#222b37"/>
@@ -20,17 +20,23 @@
   <rect width="126" height="28" rx="4" fill="#222b37"/>
   <rect x="52" width="74" height="28" rx="4" fill="#24715c"/>
   <text x="8" y="18" fill="#f3f6fa">JUnit</text>
-  <text x="59" y="18" fill="#fff">64 passing</text>
+  <text x="59" y="18" fill="#fff">66 passing</text>
 </g><g transform="translate(529)">
   <rect width="125" height="28" rx="4" fill="#222b37"/>
   <rect x="52" width="73" height="28" rx="4" fill="#24715c"/>
   <text x="8" y="18" fill="#f3f6fa">macOS</text>
   <text x="59" y="18" fill="#fff">verified</text>
 </g><g transform="translate(661)">
-  <rect width="167" height="28" rx="4" fill="#222b37"/>
-  <rect x="122" width="45" height="28" rx="4" fill="#505d73"/>
+  <rect width="184" height="28" rx="4" fill="#222b37"/>
+  <rect x="122" width="62" height="28" rx="4" fill="#505d73"/>
   <text x="8" y="18" fill="#f3f6fa">Windows / Linux</text>
   <text x="129" y="18" fill="#fff">packaged</text>
 </g>
+    <g transform="translate(852)">
+      <rect width="115" height="28" rx="4" fill="#222b37"/>
+      <rect x="59" width="56" height="28" rx="4" fill="#24715c"/>
+      <text x="8" y="18" fill="#f3f6fa">Release</text>
+      <text x="66" y="18" fill="#fff">v1.0.0</text>
+    </g>
   </g>
 </svg>

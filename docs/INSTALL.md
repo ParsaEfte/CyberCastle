@@ -1,6 +1,6 @@
 # Installing Cyber Castle 1.0.0
 
-Check the [GitHub Releases page](https://github.com/ParsaEfte/CyberCastle/releases) for official packages. Java 21 is included in each package. You can compare the SHA-256 digest of your file with `SHA256SUMS.txt` from the same release.
+Check the [official v1.0.0 release](https://github.com/ParsaEfte/CyberCastle/releases/tag/v1.0.0) for packages. Java 21 is included in each package. You can compare the SHA-256 digest of your file with [SHA256SUMS.txt](https://github.com/ParsaEfte/CyberCastle/releases/download/v1.0.0/SHA256SUMS.txt).
 
 ## Windows x64
 
